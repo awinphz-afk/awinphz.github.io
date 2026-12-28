@@ -5,6 +5,8 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import PostStudio from '../../components/PostStudio.astro';
+import StatusChip from '../../components/StatusChip.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
@@ -15,98 +17,203 @@ const posts = (await getCollection('blog')).sort(
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
+		<BaseHead title={`Journal — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
+
+		<main class="archive-main">
+			<div class="container">
+				<header class="archive-header">
+					<StatusChip status="PASS" label={`${posts.length} ENTRIES`} />
+					<h1 class="headline-fluid" data-i18n="archive.title">Personal Journal &amp; Study Notes</h1>
+					<p class="archive-sub" data-i18n="archive.sub">
+						Notes from my high school journey: C++, Linux, Cybersecurity, Git, and side projects.
+					</p>
+				</header>
+
+				{
+					posts.length > 0 && (
+						<div class="archive-grid static-archive-grid">
+							{
+								posts.map((post, idx) => (
+									<a href={`/blog/${post.id}/`} class="card-surface card-glow archive-card">
+										{post.data.heroImage && (
+											<div class="thumb-wrap">
+												<Image
+													width={720}
+													height={360}
+													src={post.data.heroImage}
+													alt=""
+													class="thumb-img"
+												/>
+												<div class="thumb-scrim scrim" aria-hidden="true" />
+											</div>
+										)}
+										<div class="card-body">
+											<div class="card-meta">
+												<span class="mono card-id">entry_{String(idx + 1).padStart(2, '0')}</span>
+												<StatusChip status="PASS" label="PUBLISHED" />
+											</div>
+											<h2 class="card-title">{post.data.title}</h2>
+											<p class="card-desc">{post.data.description}</p>
+											<div class="card-footer">
+												<span class="mono card-date">
+													<FormattedDate date={post.data.pubDate} />
+												</span>
+												<span class="mono card-cta" data-i18n="archive.open">OPEN LOG ↗</span>
+											</div>
+										</div>
+									</a>
+								))
+							}
+						</div>
+					)
+				}
+
+				<PostStudio hasStaticPosts={posts.length > 0} />
+			</div>
 		</main>
+
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.archive-main {
+		padding-top: 140px;
+		padding-bottom: 96px;
+		min-height: 100svh;
+	}
+
+	.archive-header {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+		padding-bottom: 40px;
+		margin-bottom: 40px;
+		border-bottom: 1px solid var(--border-ring);
+	}
+
+	.archive-sub {
+		margin: 0;
+		max-width: 560px;
+		color: var(--text-muted);
+		font-size: 16px;
+	}
+
+	.archive-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	.static-archive-grid {
+		margin-bottom: 24px;
+	}
+
+	.archive-card {
+		display: flex;
+		flex-direction: column;
+		transition: border-color 0.2s ease;
+	}
+
+	.archive-card:first-child {
+		grid-column: 1 / -1;
+	}
+
+	.archive-card:hover {
+		border-color: #52a8ff;
+	}
+
+	.thumb-wrap {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 21 / 9;
+		overflow: hidden;
+		border-bottom: 1px solid var(--border-ring);
+	}
+
+	.thumb-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: grayscale(100%) contrast(1.1) brightness(0.72);
+	}
+
+	.thumb-scrim {
+		position: absolute;
+		inset: 0;
+	}
+
+	.card-body {
+		padding: 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		flex: 1;
+	}
+
+	.card-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.card-id {
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.card-title {
+		font-size: 24px;
+		line-height: 1.2;
+		letter-spacing: -0.8px;
+		color: var(--text-primary);
+	}
+
+	.archive-card:first-child .card-title {
+		font-size: 32px;
+		letter-spacing: -1.2px;
+	}
+
+	.card-desc {
+		margin: 0;
+		font-size: 15px;
+		color: var(--text-muted);
+		flex: 1;
+	}
+
+	.card-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-top: 16px;
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.card-date,
+	.card-cta {
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.archive-card:hover .card-cta {
+		color: #52a8ff;
+	}
+
+	@media (max-width: 768px) {
+		.archive-main {
+			padding-top: 112px;
+		}
+
+		.archive-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.thumb-wrap {
+			aspect-ratio: 16 / 9;
+		}
+	}
+</style>

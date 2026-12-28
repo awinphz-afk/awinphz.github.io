@@ -1,8 +1,84 @@
 ---
+import { getCollection } from 'astro:content';
+import BandHeader from '../components/BandHeader.astro';
 import BaseHead from '../components/BaseHead.astro';
+import BentoGrid from '../components/BentoGrid.astro';
+import CreationAscii from '../components/CreationAscii.astro';
+import EventStream from '../components/EventStream.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import GhostCursor from '../components/GhostCursor.astro';
 import Header from '../components/Header.astro';
+import MetricsGrid from '../components/MetricsGrid.astro';
+import PostStudio from '../components/PostStudio.astro';
+import ResourcesBand from '../components/ResourcesBand.astro';
+import StatusChip from '../components/StatusChip.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 4);
+
+const engineTiles = [
+	{
+		code: '01',
+		canvas: 'waveform',
+		titleKey: 'tile.t1',
+		title: 'Computer Science',
+		href: 'https://en.wikipedia.org/wiki/Computer_science',
+		source: 'WIKI',
+	},
+	{ code: '02', canvas: 'blocks', titleKey: 'tile.t2', title: 'Linux & Shell' },
+	{
+		code: '03',
+		canvas: 'lines',
+		titleKey: 'tile.t3',
+		title: 'Cybersecurity',
+		href: 'https://en.wikipedia.org/wiki/Computer_security',
+		source: 'WIKI',
+	},
+	{ code: '04', canvas: 'ring', titleKey: 'tile.t4', title: 'Target VNU-HCM' },
+];
+
+const interests = [
+	{
+		code: '01',
+		key: 'interests.i2',
+		label: 'Linux',
+		tag: 'OS',
+		icon: 'linux',
+		href: 'https://en.wikipedia.org/wiki/Linux',
+		source: 'WIKI',
+	},
+	{
+		code: '02',
+		key: 'interests.i4',
+		label: 'Competitive Programming',
+		tag: 'CP',
+		icon: 'cp',
+		href: 'https://en.wikipedia.org/wiki/Competitive_programming',
+		source: 'WIKI',
+	},
+	{
+		code: '03',
+		key: 'interests.i5',
+		label: 'C++',
+		tag: 'LANG',
+		icon: 'cpp',
+		href: 'https://en.wikipedia.org/wiki/C%2B%2B',
+		source: 'WIKI',
+	},
+	{ code: '04', key: 'interests.i7', label: 'Building Projects', tag: 'BUILD', icon: 'build' },
+	{
+		code: '05',
+		key: 'interests.algo',
+		label: 'Algorithms',
+		tag: 'ALGO',
+		icon: 'algo',
+		href: 'https://wiki.vnoi.info/roadmap/general-roadmap',
+		source: 'VNOI',
+	},
+];
 ---
 
 <!doctype html>
@@ -11,49 +87,578 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
+		<GhostCursor color="#52a8ff" trailLength={20} inertia={0.45} />
 		<Header />
+
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<!-- Hero Section -->
+			<section class="hero" data-hero-stage>
+				<CreationAscii />
+				<div class="hero-glow" aria-hidden="true"></div>
+				<div class="hero-scrim scrim" aria-hidden="true"></div>
+
+				<div class="container hero-content">
+					<StatusChip status="PASS" label="VNU-HCM · CS · LINUX · C++" />
+					<h1 class="headline-fluid" data-i18n="hero.title" data-split-words>
+						Where I share about Linux, Computer Science, Cybersecurity, Coding
+					</h1>
+					<div class="hero-actions" data-rev data-rev-idx="2">
+						<a href="/blog" class="btn-square hero-cta">
+							<span data-i18n="hero.cta">Read the journal</span>
+							<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+								<path
+									d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
+									stroke="currentColor"
+									stroke-width="1.5"
+									stroke-linecap="square"
+								/>
+							</svg>
+						</a>
+						<a href="#interests" class="mono hero-secondary">
+							<svg class="scroll-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+								<path
+									d="M6 2V10M6 10L2.5 6.5M6 10L9.5 6.5"
+									stroke="currentColor"
+									stroke-width="1.4"
+									stroke-linecap="square"
+								/>
+							</svg>
+							<span data-i18n="hero.secondary">Take a look around!</span>
+						</a>
+					</div>
+				</div>
+			</section>
+
+			<!-- Interests & Goal -->
+			<section id="interests" class="interests-section">
+				<div class="container">
+					<BandHeader
+						eyebrow="01 · INTERESTS & GOAL"
+						eyebrowI18n="band.interestsEyebrow"
+						heading="Interests & Aspirations"
+						headingI18n="interests.heading"
+						icon="compass"
+					/>
+
+					<div class="engine-grid">
+						{
+							engineTiles.map((tile, idx) =>
+								tile.href ? (
+									<a
+										href={tile.href}
+										target="_blank"
+										rel="noreferrer"
+										class="engine-tile engine-tile-link"
+										data-rev
+										data-rev-idx={idx}
+									>
+										<canvas class="tile-canvas" data-tile-canvas={tile.canvas} aria-hidden="true"></canvas>
+										<div class="tile-head">
+											<h3 class="tile-title" data-i18n={tile.titleKey}>{tile.title}</h3>
+											<span class="mono tile-idx">{tile.source} ↗</span>
+										</div>
+									</a>
+								) : (
+									<article class="engine-tile" data-rev data-rev-idx={idx}>
+										<canvas class="tile-canvas" data-tile-canvas={tile.canvas} aria-hidden="true"></canvas>
+										<div class="tile-head">
+											<h3 class="tile-title" data-i18n={tile.titleKey}>{tile.title}</h3>
+											<span class="mono tile-idx">{tile.code}</span>
+										</div>
+									</article>
+								),
+							)
+						}
+					</div>
+
+					<div class="interests-grid">
+						{
+							interests.map((item, idx) =>
+								item.href ? (
+									<a
+										href={item.href}
+										target="_blank"
+										rel="noreferrer"
+										class="card-surface interest-cell interest-link"
+										data-rev
+										data-rev-idx={idx}
+									>
+										<div class="interest-top">
+											<span class="mono interest-code">{item.code}</span>
+											<StatusChip status="WARN" label={item.tag} />
+										</div>
+										<div class="interest-bottom">
+											<div class="interest-title-row">
+												<span class="interest-icon" aria-hidden="true">
+													{item.icon === 'linux' && (
+														<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+															<rect x="1.5" y="2.5" width="13" height="11" stroke="currentColor" stroke-width="1.3" />
+															<path d="M4.5 6L7 8L4.5 10M8.5 10H11.5" stroke="#52a8ff" stroke-width="1.3" stroke-linecap="square" />
+														</svg>
+													)}
+													{item.icon === 'cp' && (
+														<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+															<path d="M5.5 4.5L2 8L5.5 11.5M10.5 4.5L14 8L10.5 11.5" stroke="#52a8ff" stroke-width="1.3" stroke-linecap="square" />
+															<path d="M9 3.5L7 12.5" stroke="currentColor" stroke-width="1.3" />
+														</svg>
+													)}
+													{item.icon === 'cpp' && (
+														<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+															<polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" stroke="currentColor" stroke-width="1.3" />
+															<path d="M7.5 6.2A2.2 2.2 0 1 0 7.5 9.8M9.5 8H12.5M11 6.5V9.5" stroke="#52a8ff" stroke-width="1.3" stroke-linecap="square" />
+														</svg>
+													)}
+													{item.icon === 'algo' && (
+														<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+															<circle cx="8" cy="3" r="1.75" stroke="#52a8ff" stroke-width="1.3" />
+															<circle cx="3.5" cy="12.5" r="1.75" stroke="currentColor" stroke-width="1.3" />
+															<circle cx="12.5" cy="12.5" r="1.75" stroke="currentColor" stroke-width="1.3" />
+															<path d="M7 4.5L4.4 10.9M9 4.5L11.6 10.9M5.25 12.5H10.75" stroke="currentColor" stroke-width="1.2" />
+														</svg>
+													)}
+												</span>
+												<div class="interest-name" data-i18n={item.key}>{item.label}</div>
+											</div>
+											<span class="mono interest-source">{item.source} ↗</span>
+										</div>
+									</a>
+								) : (
+									<div class="card-surface interest-cell" data-rev data-rev-idx={idx}>
+										<div class="interest-top">
+											<span class="mono interest-code">{item.code}</span>
+											<StatusChip status="WARN" label={item.tag} />
+										</div>
+										<div class="interest-title-row">
+											<span class="interest-icon" aria-hidden="true">
+												<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+													<path d="M8 1.8L13.5 5V11L8 14.2L2.5 11V5L8 1.8Z" stroke="currentColor" stroke-width="1.3" />
+													<path d="M2.5 5L8 8.2L13.5 5M8 8.2V14.2" stroke="#52a8ff" stroke-width="1.3" />
+												</svg>
+											</span>
+											<div class="interest-name" data-i18n={item.key}>{item.label}</div>
+										</div>
+									</div>
+								),
+							)
+						}
+					</div>
+				</div>
+			</section>
+
+			<BentoGrid />
+			<ResourcesBand />
+
+			<!-- Personal Blog Posts -->
+			<section class="journal-section">
+				<div class="container">
+					<BandHeader
+						eyebrow="04 · WRITING"
+						eyebrowI18n="band.writingEyebrow"
+						heading="Latest Writing"
+						headingI18n="journal.heading"
+						icon="pen"
+					/>
+					<div class="journal-top-link">
+						<a href="/blog" class="mono journal-all" data-i18n="journal.all">VIEW ALL ENTRIES ↗</a>
+					</div>
+
+					{
+						posts.length > 0 && (
+							<div class="posts-grid static-posts-grid">
+								{
+									posts.map((post, idx) => (
+										<a href={`/blog/${post.id}/`} class="card-surface card-glow post-card">
+											<div class="post-meta">
+												<span class="mono post-index">LOG_0{idx + 1}</span>
+												<StatusChip status={idx === 2 ? 'WARN' : 'PASS'} label="ARTICLE" />
+											</div>
+											<h3 class="post-title">{post.data.title}</h3>
+											<p class="post-desc">{post.data.description}</p>
+											<div class="post-footer">
+												<span class="mono post-date">
+													<FormattedDate date={post.data.pubDate} />
+												</span>
+												<span class="mono post-read" data-i18n="journal.read">READ ↗</span>
+											</div>
+										</a>
+									))
+								}
+							</div>
+						)
+					}
+
+					<PostStudio hasStaticPosts={posts.length > 0} limit={4} />
+				</div>
+			</section>
+
+			<EventStream />
+			<MetricsGrid />
 		</main>
+
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.hero {
+		position: relative;
+		min-height: 100svh;
+		display: flex;
+		align-items: flex-end;
+		padding-top: 120px;
+		padding-bottom: 72px;
+		overflow: hidden;
+		border-bottom: 1px solid var(--border-ring);
+	}
+
+	.hero-glow {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			680px circle at 22% 78%,
+			rgba(82, 168, 255, 0.16),
+			transparent 62%
+		);
+		z-index: 1;
+		pointer-events: none;
+	}
+
+	.hero-scrim {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 68%;
+		z-index: 2;
+		pointer-events: none;
+	}
+
+	.hero-content {
+		position: relative;
+		z-index: 3;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+		transform: translateY(calc(var(--hero-p, 0) * -36px));
+		opacity: calc(1 - var(--hero-p, 0) * 0.85);
+		will-change: transform, opacity;
+	}
+
+	.hero :global(.creation-bg) {
+		transform: scale(calc(1 + var(--hero-p, 0) * 0.08)) translateY(calc(var(--hero-p, 0) * -3%));
+		will-change: transform;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-content,
+		.hero :global(.creation-bg) {
+			transform: none !important;
+			opacity: 1 !important;
+		}
+	}
+
+	.hero-actions {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		flex-wrap: wrap;
+		margin-top: 8px;
+	}
+
+	.hero-cta {
+		font-size: 20px;
+		padding: 14px 22px;
+		line-height: 1;
+	}
+
+	.hero-secondary {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		letter-spacing: 0.04em;
+		color: var(--text-muted);
+		transition: color 0.15s ease;
+	}
+
+	.hero-secondary:hover {
+		color: #52a8ff;
+	}
+
+	.scroll-arrow {
+		animation: arrow-nudge 1.8s ease-in-out infinite;
+	}
+
+	@keyframes arrow-nudge {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(3px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.scroll-arrow {
+			animation: none;
+		}
+	}
+
+	.interests-section {
+		padding-block: 88px;
+	}
+
+	.engine-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1px;
+		background-color: var(--border-ring);
+		border: 1px solid var(--border-ring);
+		margin-bottom: 16px;
+	}
+
+	.engine-tile {
+		background-color: var(--surface);
+		padding: 18px 20px 22px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+		transition: background-color 0.2s ease;
+	}
+
+	.engine-tile-link:hover .tile-title,
+	.engine-tile-link:hover .tile-idx {
+		color: #52a8ff;
+	}
+
+	.tile-canvas {
+		display: block;
+		width: 100%;
+		height: 74px;
+	}
+
+	.tile-head {
+		width: 100%;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
+	}
+
+	.tile-title {
+		font-size: 17px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: var(--text-primary);
+		transition: color 0.15s ease;
+	}
+
+	.tile-idx {
+		font-size: 11px;
+		color: var(--text-muted);
+		transition: color 0.15s ease;
+	}
+
+	.interests-grid {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 12px;
+	}
+
+	.interest-cell {
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		transition: border-color 0.2s ease;
+	}
+
+	.interest-cell:hover {
+		border-color: var(--border-hover);
+	}
+
+	.interest-cell.is-goal {
+		border-color: rgba(82, 168, 255, 0.55);
+	}
+
+	.interest-link:hover {
+		border-color: #52a8ff;
+	}
+
+	.interest-bottom {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+
+	.interest-title-row {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+	}
+
+	.interest-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--text-primary);
+		flex-shrink: 0;
+	}
+
+	.interest-source {
+		font-size: 11px;
+		color: var(--text-muted);
+		flex-shrink: 0;
+		transition: color 0.15s ease;
+	}
+
+	.interest-link:hover .interest-source {
+		color: #52a8ff;
+	}
+
+	.interest-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+
+	.interest-code {
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.interest-name {
+		font-family: var(--font-display);
+		font-size: 16px;
+		font-weight: 500;
+		letter-spacing: -0.4px;
+		color: var(--text-primary);
+	}
+
+	.interest-cell.is-goal .interest-name {
+		color: #52a8ff;
+	}
+
+	.journal-section {
+		padding-bottom: 96px;
+	}
+
+	.journal-top-link {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: -16px;
+		margin-bottom: 20px;
+	}
+
+	.journal-all {
+		font-size: 12px;
+		letter-spacing: 0.06em;
+		color: var(--text-muted);
+		transition: color 0.15s ease;
+	}
+
+	.journal-all:hover {
+		color: #52a8ff;
+	}
+
+	.posts-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	.static-posts-grid {
+		margin-bottom: 16px;
+	}
+
+	.post-card {
+		padding: 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		transition: border-color 0.2s ease;
+	}
+
+	.post-card:hover {
+		border-color: #52a8ff;
+	}
+
+	.post-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.post-index {
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.post-title {
+		font-size: 24px;
+		line-height: 1.2;
+		letter-spacing: -0.8px;
+		color: var(--text-primary);
+	}
+
+	.post-desc {
+		margin: 0;
+		font-size: 15px;
+		color: var(--text-muted);
+		flex: 1;
+	}
+
+	.post-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-top: 16px;
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.post-date,
+	.post-read {
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.post-card:hover .post-read {
+		color: #52a8ff;
+	}
+
+	@media (max-width: 1080px) {
+		.engine-grid,
+		.interests-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 560px) {
+		.engine-grid,
+		.interests-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.hero {
+			padding-bottom: 48px;
+		}
+
+		.hero-cta {
+			font-size: 16px;
+			padding: 12px 18px;
+		}
+
+		.posts-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

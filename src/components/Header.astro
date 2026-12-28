@@ -1,87 +1,675 @@
 ---
 import { SITE_TITLE } from '../consts';
-import HeaderLink from './HeaderLink.astro';
+
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+	{ href: '/', label: 'Home', i18n: 'nav.home', icon: 'home' },
+	{ href: '/blog', label: 'Journal', i18n: 'nav.journal', icon: 'journal' },
+	{ href: '/#music-archives', label: 'Music archives', i18n: 'nav.traces', icon: 'music' },
+	{ href: '/#achievements', label: 'Achievements', i18n: 'nav.achievements', icon: 'trophy' },
+	{ href: '/about', label: 'About', i18n: 'nav.about', icon: 'about' },
+];
 ---
 
-<header>
-	<nav>
-		<h2>
-			<a href="/">{SITE_TITLE}</a>
-		</h2>
-		<div class="internal-links">
-			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
-			<HeaderLink href="/about">About</HeaderLink>
+<div class="scroll-rail" aria-hidden="true"></div>
+
+<header class="site-header" data-site-header>
+	<div class="header-inner">
+		<a href="/" class="brand" aria-label={SITE_TITLE}>
+			<svg
+				width="22"
+				height="22"
+				viewBox="0 0 22 22"
+				fill="none"
+				xmlns="http://www.w3.org/2000/svg"
+				aria-hidden="true"
+			>
+				<rect x="1" y="1" width="20" height="20" stroke="currentColor" stroke-width="1.5" />
+				<rect x="6" y="6" width="5" height="5" fill="#52a8ff" />
+				<rect x="12" y="12" width="5" height="5" fill="currentColor" />
+			</svg>
+			<span class="brand-name">{SITE_TITLE}</span>
+		</a>
+
+		<nav class="desktop-dock" aria-label="Primary navigation" data-apple-dock>
+			<span class="dock-pill" aria-hidden="true" data-dock-pill></span>
+			{
+				navLinks.map((item) => {
+					const active =
+						item.href === '/'
+							? pathname === '/'
+							: item.href.startsWith('/blog') && pathname.startsWith('/blog')
+								? true
+								: pathname === item.href;
+					return (
+						<a
+							href={item.href}
+							class:list={['dock-item', { 'is-active': active }]}
+							data-dock-item
+						>
+							<span class="dock-inner">
+								{item.icon === 'home' && (
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+										<path
+											d="M2.5 7.2L8 2.5L13.5 7.2V13.5H10V9.5H6V13.5H2.5V7.2Z"
+											stroke="currentColor"
+											stroke-width="1.3"
+										/>
+									</svg>
+								)}
+								{item.icon === 'journal' && (
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+										<rect x="3" y="2" width="10" height="12" stroke="currentColor" stroke-width="1.3" />
+										<path d="M5.5 5.5H10.5M5.5 8.5H10.5M5.5 11.5H8.5" stroke="currentColor" stroke-width="1.3" />
+									</svg>
+								)}
+								{item.icon === 'music' && (
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+										<path
+											d="M6.5 12V4L13 2.75V10.75"
+											stroke="currentColor"
+											stroke-width="1.3"
+											stroke-linecap="square"
+										/>
+										<circle cx="4.75" cy="12" r="1.75" stroke="currentColor" stroke-width="1.3" />
+										<circle cx="11.25" cy="10.75" r="1.75" stroke="currentColor" stroke-width="1.3" />
+									</svg>
+								)}
+								{item.icon === 'trophy' && (
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+										<path
+											d="M5 2.5H11V6.5C11 8.15 9.65 9.5 8 9.5C6.35 9.5 5 8.15 5 6.5V2.5Z"
+											stroke="currentColor"
+											stroke-width="1.3"
+										/>
+										<path
+											d="M5 3.5H3V5.5C3 6.6 3.9 7.5 5 7.5M11 3.5H13V5.5C13 6.6 12.1 7.5 11 7.5M8 9.5V13M5.5 13H10.5"
+											stroke="currentColor"
+											stroke-width="1.3"
+											stroke-linecap="square"
+										/>
+									</svg>
+								)}
+								{item.icon === 'about' && (
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+										<circle cx="8" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.3" />
+										<path d="M3.5 13.5C3.5 11 5.5 9.5 8 9.5C10.5 9.5 12.5 11 12.5 13.5" stroke="currentColor" stroke-width="1.3" />
+									</svg>
+								)}
+								<span data-i18n={item.i18n}>{item.label}</span>
+							</span>
+							<span class="dock-dot" aria-hidden="true"></span>
+						</a>
+					);
+				})
+			}
+		</nav>
+
+		<div class="header-actions">
+			<button type="button" class="lang-toggle mono" data-theme-toggle>
+				<span class="lang-opt is-active" data-theme-option="dark" data-i18n="theme.dark">DARK</span>
+				<span class="lang-sep">/</span>
+				<span class="lang-opt" data-theme-option="light" data-i18n="theme.light">LIGHT</span>
+			</button>
+
+			<button type="button" class="lang-toggle mono" data-lang-toggle>
+				<span class="lang-opt" data-lang-option="vi">VI</span>
+				<span class="lang-sep">/</span>
+				<span class="lang-opt is-active" data-lang-option="en">EN</span>
+			</button>
+
+			<a href="/about#donate" class="btn-square header-cta">
+				<span data-i18n="cta.donate">Donate me a coffee</span>
+				<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+					<path
+						d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="square"
+					/>
+				</svg>
+			</a>
+
+			<button
+				type="button"
+				class="mobile-toggle"
+				aria-expanded="false"
+				aria-controls="mobile-menu"
+				aria-label="Open navigation menu"
+				data-menu-open
+			>
+				<span class="mono toggle-label">MENU</span>
+			</button>
 		</div>
-		<div class="social-links">
-			<a href="https://m.webtoo.ls/@astro" target="_blank">
-				<span class="sr-only">Follow Astro on Mastodon</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32">
-					<path
-						fill="currentColor"
-						d="M11.19 12.195c2.016-.24 3.77-1.475 3.99-2.603.348-1.778.32-4.339.32-4.339 0-3.47-2.286-4.488-2.286-4.488C12.062.238 10.083.017 8.027 0h-.05C5.92.017 3.942.238 2.79.765c0 0-2.285 1.017-2.285 4.488l-.002.662c-.004.64-.007 1.35.011 2.091.083 3.394.626 6.74 3.78 7.57 1.454.383 2.703.463 3.709.408 1.823-.1 2.847-.647 2.847-.647l-.06-1.317s-1.303.41-2.767.36c-1.45-.05-2.98-.156-3.215-1.928a3.614 3.614 0 0 1-.033-.496s1.424.346 3.228.428c1.103.05 2.137-.064 3.188-.189zm1.613-2.47H11.13v-4.08c0-.859-.364-1.295-1.091-1.295-.804 0-1.207.517-1.207 1.541v2.233H7.168V5.89c0-1.024-.403-1.541-1.207-1.541-.727 0-1.091.436-1.091 1.296v4.079H3.197V5.522c0-.859.22-1.541.66-2.046.456-.505 1.052-.764 1.793-.764.856 0 1.504.328 1.933.983L8 4.39l.417-.695c.429-.655 1.077-.983 1.934-.983.74 0 1.336.259 1.791.764.442.505.661 1.187.661 2.046v4.203z"
-					></path>
-				</svg>
-			</a>
-			<a href="https://twitter.com/astrodotbuild" target="_blank">
-				<span class="sr-only">Follow Astro on Twitter</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32">
-					<path
-						fill="currentColor"
-						d="M5.026 15c6.038 0 9.341-5.003 9.341-9.334 0-.14 0-.282-.006-.422A6.685 6.685 0 0 0 16 3.542a6.658 6.658 0 0 1-1.889.518 3.301 3.301 0 0 0 1.447-1.817 6.533 6.533 0 0 1-2.087.793A3.286 3.286 0 0 0 7.875 6.03a9.325 9.325 0 0 1-6.767-3.429 3.289 3.289 0 0 0 1.018 4.382A3.323 3.323 0 0 1 .64 6.575v.045a3.288 3.288 0 0 0 2.632 3.218 3.203 3.203 0 0 1-.865.115 3.23 3.23 0 0 1-.614-.057 3.283 3.283 0 0 0 3.067 2.277A6.588 6.588 0 0 1 .78 13.58a6.32 6.32 0 0 1-.78-.045A9.344 9.344 0 0 0 5.026 15z"
-					></path>
-				</svg>
-			</a>
-			<a href="https://github.com/withastro/astro" target="_blank">
-				<span class="sr-only">Go to Astro's GitHub repo</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32">
-					<path
-						fill="currentColor"
-						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-					></path>
-				</svg>
-			</a>
-		</div>
-	</nav>
+	</div>
 </header>
-<style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
+
+<div id="mobile-menu" class="mobile-menu" hidden aria-hidden="true">
+	<div class="mobile-menu-top">
+		<a href="/" class="brand">
+			<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+				<rect x="1" y="1" width="20" height="20" stroke="currentColor" stroke-width="1.5" />
+				<rect x="6" y="6" width="5" height="5" fill="#52a8ff" />
+				<rect x="12" y="12" width="5" height="5" fill="currentColor" />
+			</svg>
+			<span class="brand-name">{SITE_TITLE}</span>
+		</a>
+		<button type="button" class="mobile-close" aria-label="Close navigation menu" data-menu-close>
+			<span class="mono" data-i18n="menu.close">CLOSE [X]</span>
+		</button>
+	</div>
+
+	<nav class="mobile-nav" aria-label="Mobile navigation">
+		{
+			navLinks.map((item, idx) => (
+				<a href={item.href} class="mobile-nav-link" data-menu-link>
+					<span class="mono mobile-index">0{idx + 1}</span>
+					<span data-i18n={item.i18n}>{item.label}</span>
+				</a>
+			))
+		}
+	</nav>
+
+	<div class="mobile-menu-footer">
+		<div class="mobile-controls-row">
+			<button type="button" class="lang-toggle mobile-lang mono" data-theme-toggle>
+				<span class="lang-opt is-active" data-theme-option="dark" data-i18n="theme.dark">DARK</span>
+				<span class="lang-sep">/</span>
+				<span class="lang-opt" data-theme-option="light" data-i18n="theme.light">LIGHT</span>
+			</button>
+			<button type="button" class="lang-toggle mobile-lang mono" data-lang-toggle>
+				<span class="lang-opt" data-lang-option="vi">VI</span>
+				<span class="lang-sep">/</span>
+				<span class="lang-opt is-active" data-lang-option="en">EN</span>
+			</button>
+		</div>
+		<a href="/about#donate" class="btn-square mobile-cta" data-menu-link>
+			<span data-i18n="cta.donate">Donate me a coffee</span>
+			<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+				<path
+					d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
+					stroke="currentColor"
+					stroke-width="1.5"
+					stroke-linecap="square"
+				/>
+			</svg>
+		</a>
+	</div>
+</div>
+
+<script>
+	import { initI18n } from '../scripts/i18n';
+	import { initChoreography } from '../scripts/scrollChoreography';
+	import { initTheme } from '../scripts/theme';
+
+	let cleanupPage: (() => void) | null = null;
+
+	function setupHeaderAndChoreography() {
+		cleanupPage?.();
+		document.body.style.overflow = '';
+
+		const stopTheme = initTheme();
+		initI18n();
+		const stopChoreography = initChoreography();
+
+		const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+		const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+		const menu = document.getElementById('mobile-menu');
+		const links = document.querySelectorAll<HTMLElement>('[data-menu-link]');
+
+		const setMenuState = (open: boolean) => {
+			if (!menu || !openBtn) return;
+			menu.hidden = !open;
+			menu.setAttribute('aria-hidden', String(!open));
+			openBtn.setAttribute('aria-expanded', String(open));
+			document.body.style.overflow = open ? 'hidden' : '';
+		};
+
+		const onOpen = () => setMenuState(true);
+		const onClose = () => setMenuState(false);
+		const onEsc = (e: KeyboardEvent) => {
+			if (e.key === 'Escape' && menu && !menu.hidden) setMenuState(false);
+		};
+
+		openBtn?.addEventListener('click', onOpen);
+		closeBtn?.addEventListener('click', onClose);
+		links.forEach((link) => link.addEventListener('click', onClose));
+		document.addEventListener('keydown', onEsc);
+
+		// Fixed blurred header on scroll
+		const siteHeader = document.querySelector<HTMLElement>('[data-site-header]');
+		const syncHeaderScroll = () => {
+			siteHeader?.classList.toggle('is-scrolled', window.scrollY > 12);
+		};
+		syncHeaderScroll();
+		window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+
+		// Apple Liquid Glass Dock magnification + sliding active pill
+		const dock = document.querySelector<HTMLElement>('[data-apple-dock]');
+		const pill = dock?.querySelector<HTMLElement>('[data-dock-pill]');
+		const dockItems = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-dock-item]'));
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const positionPill = (target: HTMLElement | undefined, instant = false) => {
+			if (!dock || !pill || !target) return;
+			const dockRect = dock.getBoundingClientRect();
+			const itemRect = target.getBoundingClientRect();
+			if (instant) pill.style.transition = 'none';
+			pill.style.width = `${itemRect.width}px`;
+			pill.style.transform = `translateX(${itemRect.left - dockRect.left - 9}px)`;
+			pill.style.opacity = '1';
+			if (instant) {
+				pill.getBoundingClientRect();
+				pill.style.removeProperty('transition');
+			}
+		};
+
+		const syncActiveDockTab = (instant = false) => {
+			const { pathname, hash } = window.location;
+			let activeItem = dockItems.find((el) => {
+				const href = el.getAttribute('href') || '';
+				return hash && href === `/${hash}`;
+			});
+			if (!activeItem) {
+				activeItem = dockItems.find((el) => {
+					const href = el.getAttribute('href') || '';
+					if (href === '/') return pathname === '/' && !hash;
+					if (href.startsWith('/blog')) return pathname.startsWith('/blog');
+					return pathname === href;
+				}) ?? dockItems[0];
+			}
+			dockItems.forEach((el) => el.classList.toggle('is-active', el === activeItem));
+			positionPill(activeItem, instant);
+		};
+
+		syncActiveDockTab(true);
+
+		const onHashOrResize = () => syncActiveDockTab(false);
+		const onLangChanged = () => {
+			requestAnimationFrame(() => syncActiveDockTab(false));
+		};
+		window.addEventListener('hashchange', onHashOrResize);
+		window.addEventListener('resize', onHashOrResize, { passive: true });
+		window.addEventListener('awinphz:lang-changed', onLangChanged);
+
+		dockItems.forEach((el) => {
+			el.addEventListener('click', () => {
+				dockItems.forEach((item) => item.classList.toggle('is-active', item === el));
+				positionPill(el, false);
+			});
+		});
+
+		const resetDock = () => {
+			dockItems.forEach((el) => {
+				el.style.setProperty('--dock-scale', '1');
+				el.style.setProperty('--dock-lift', '0px');
+			});
+		};
+
+		const onDockMove = (e: MouseEvent) => {
+			if (!dock || reduceMotion) return;
+			const dockRect = dock.getBoundingClientRect();
+			dock.style.setProperty('--dock-mx', `${(e.clientX - dockRect.left).toFixed(1)}px`);
+			const range = 135;
+			for (const el of dockItems) {
+				const rect = el.getBoundingClientRect();
+				const centerX = rect.left + rect.width / 2;
+				const dist = Math.abs(e.clientX - centerX);
+				const ratio = Math.max(0, 1 - dist / range);
+				const eased = ratio * ratio * (3 - 2 * ratio);
+				const scale = 1 + eased * 0.22;
+				const lift = -(eased * 6);
+				el.style.setProperty('--dock-scale', scale.toFixed(3));
+				el.style.setProperty('--dock-lift', `${lift.toFixed(2)}px`);
+			}
+		};
+
+		const onDockLeave = () => {
+			dock?.style.removeProperty('--dock-mx');
+			resetDock();
+		};
+
+		dock?.addEventListener('mousemove', onDockMove);
+		dock?.addEventListener('mouseleave', onDockLeave);
+
+		cleanupPage = () => {
+			stopTheme();
+			stopChoreography();
+			openBtn?.removeEventListener('click', onOpen);
+			closeBtn?.removeEventListener('click', onClose);
+			links.forEach((link) => link.removeEventListener('click', onClose));
+			document.removeEventListener('keydown', onEsc);
+			window.removeEventListener('scroll', syncHeaderScroll);
+			window.removeEventListener('hashchange', onHashOrResize);
+			window.removeEventListener('resize', onHashOrResize);
+			window.removeEventListener('awinphz:lang-changed', onLangChanged);
+			dock?.removeEventListener('mousemove', onDockMove);
+			dock?.removeEventListener('mouseleave', onDockLeave);
+		};
 	}
 
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
+	document.addEventListener('astro:page-load', setupHeaderAndChoreography);
+	document.addEventListener('astro:before-swap', () => cleanupPage?.());
+</script>
+
+<style>
+	.site-header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		padding: 38px 56px 14px;
+		z-index: 40;
+		border-bottom: 1px solid transparent;
+		transition:
+			padding 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			backdrop-filter 0.25s ease;
 	}
-	nav {
+
+	.site-header.is-scrolled {
+		padding: 14px 56px;
+		background-color: var(--header-blur-bg);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border-bottom-color: var(--border-ring);
+	}
+
+	.header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20px;
+		max-width: 1328px;
+		margin: 0 auto;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		color: var(--text-primary);
+		flex-shrink: 0;
+	}
+
+	.brand-name {
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: 20px;
+		letter-spacing: -0.02em;
+		line-height: 1;
+	}
+
+	/* Apple Liquid Glass Dock */
+	.desktop-dock {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 6px 9px;
+		border-radius: 100px;
+		background: var(--dock-bg);
+		backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
+		-webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
+		border: 1px solid var(--dock-border);
+		box-shadow: var(--dock-shadow);
+		overflow: visible;
+	}
+
+	.desktop-dock::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 100px;
+		pointer-events: none;
+		background: radial-gradient(
+			140px circle at var(--dock-mx, 50%) 0%,
+			var(--dock-sheen),
+			transparent 70%
+		);
+		opacity: 0.75;
+	}
+
+	.dock-pill {
+		position: absolute;
+		top: 6px;
+		bottom: 6px;
+		left: 9px;
+		border-radius: 100px;
+		background-color: rgba(82, 168, 255, 0.16);
+		box-shadow:
+			inset 0 1px 0 var(--dock-sheen),
+			inset 0 -1px 0 rgba(82, 168, 255, 0.22);
+		pointer-events: none;
+		opacity: 0;
+		transition:
+			transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+			width 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+			opacity 0.2s ease;
+	}
+
+	.dock-item {
+		--dock-scale: 1;
+		--dock-lift: 0px;
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 7px 14px 11px;
+		border-radius: 100px;
+		color: var(--text-secondary);
+		transform: translateY(var(--dock-lift)) scale(var(--dock-scale));
+		transform-origin: center bottom;
+		transition:
+			transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+			background-color 0.18s ease,
+			box-shadow 0.18s ease,
+			color 0.18s ease;
+		will-change: transform;
+	}
+
+	.dock-item:hover {
+		background-color: var(--dock-hover-bg);
+		box-shadow: inset 0 1px 0 var(--dock-sheen);
+		color: var(--text-primary);
+	}
+
+	.dock-item.is-active {
+		color: var(--text-primary);
+	}
+
+	.dock-inner {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		font-family: var(--font-display);
+		font-size: 15px;
+		font-weight: 500;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.dock-item svg {
+		color: var(--text-muted);
+		transition: color 0.18s ease;
+	}
+
+	.dock-item:hover svg,
+	.dock-item.is-active svg {
+		color: #52a8ff;
+	}
+
+	.dock-dot {
+		position: absolute;
+		bottom: 2px;
+		width: 4px;
+		height: 4px;
+		border-radius: 100px;
+		background-color: transparent;
+		transition: background-color 0.2s ease, transform 0.2s ease;
+	}
+
+	.dock-item.is-active .dock-dot {
+		background-color: #52a8ff;
+	}
+
+	.header-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-shrink: 0;
+	}
+
+	.lang-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		border-radius: 0px;
+		background-color: var(--surface);
+		border: 1px solid var(--border-ring);
+		padding: 8px 10px;
+		font-size: 12px;
+		line-height: 1;
+		color: var(--text-muted);
+		cursor: pointer;
+		transition: border-color 0.15s ease;
+	}
+
+	.lang-toggle:hover {
+		border-color: var(--border-hover);
+	}
+
+	.lang-opt {
+		color: var(--text-muted);
+		transition: color 0.15s ease;
+	}
+
+	.lang-opt.is-active {
+		color: #52a8ff;
+	}
+
+	.lang-sep {
+		color: var(--border-ring);
+	}
+
+	.header-cta {
+		padding: 8px 12px;
+		font-size: 14px;
+		line-height: 1;
+	}
+
+	.mobile-toggle {
+		display: none;
+		border-radius: 0px;
+		background-color: var(--surface);
+		border: 1px solid var(--border-ring);
+		padding: 8px 12px;
+		cursor: pointer;
+	}
+
+	.toggle-label {
+		font-size: 12px;
+		color: var(--text-primary);
+		letter-spacing: 0.06em;
+	}
+
+	.mobile-menu {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		background-color: var(--bg);
+		padding: 24px 20px 40px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+
+	.mobile-menu[hidden] {
+		display: none;
+	}
+
+	.mobile-menu-top {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
-		text-decoration: none;
+
+	.mobile-close {
+		border-radius: 0px;
+		background: var(--surface);
+		border: 1px solid var(--border-ring);
+		padding: 8px 12px;
+		color: var(--text-primary);
+		cursor: pointer;
+		font-size: 12px;
 	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
-	}
-	.social-links,
-	.social-links a {
+
+	.mobile-nav {
 		display: flex;
+		flex-direction: column;
+		border-top: 1px solid var(--border-ring);
 	}
-	@media (max-width: 720px) {
-		.social-links {
+
+	.mobile-nav-link {
+		display: flex;
+		align-items: baseline;
+		gap: 16px;
+		padding: 20px 0;
+		border-bottom: 1px solid var(--border-ring);
+		font-family: var(--font-display);
+		font-size: 28px;
+		font-weight: 500;
+		letter-spacing: -1px;
+		color: var(--text-primary);
+	}
+
+	.mobile-index {
+		font-size: 13px;
+		color: #52a8ff;
+	}
+
+	.mobile-menu-footer {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.mobile-controls-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+
+	.mobile-lang {
+		justify-content: center;
+		padding: 12px;
+	}
+
+	.mobile-cta {
+		width: 100%;
+		padding: 14px 18px;
+		font-size: 16px;
+	}
+
+	@media (max-width: 960px) {
+		.site-header {
+			padding: 24px 20px 12px;
+		}
+
+		.site-header.is-scrolled {
+			padding: 12px 20px;
+		}
+
+		.desktop-dock,
+		.header-cta {
 			display: none;
+		}
+
+		.mobile-toggle {
+			display: inline-flex;
 		}
 	}
 </style>

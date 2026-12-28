@@ -1,0 +1,40 @@
+---
+interface Props {
+	left: number;
+	width: number;
+	active?: boolean;
+}
+
+const { left, width, active = false } = Astro.props;
+const safeLeft = Math.max(0, Math.min(100, left));
+const safeWidth = Math.max(1, Math.min(100 - safeLeft, width));
+---
+
+<div class="timeline-track" role="presentation">
+	<div
+		class:list={['timeline-fill', { 'is-active': active }]}
+		style={`left: ${safeLeft}%; width: ${safeWidth}%;`}
+	></div>
+</div>
+
+<style>
+	.timeline-track {
+		position: relative;
+		width: 100%;
+		height: 6px;
+		background-color: transparent;
+	}
+
+	.timeline-fill {
+		position: absolute;
+		top: 0;
+		height: 100%;
+		border-radius: 2px;
+		background-color: rgba(255, 255, 255, 0.18);
+		transition: background-color 0.2s ease;
+	}
+
+	.timeline-fill.is-active {
+		background-color: #52a8ff;
+	}
+</style>

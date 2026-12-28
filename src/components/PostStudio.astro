@@ -1,0 +1,933 @@
+---
+import StatusChip from './StatusChip.astro';
+
+interface Props {
+	hasStaticPosts: boolean;
+	limit?: number;
+}
+
+const { hasStaticPosts, limit } = Astro.props;
+---
+
+<div class="studio-wrap" data-post-studio data-has-static={String(hasStaticPosts)} data-limit={limit ?? ''}>
+	<div class="studio-toolbar" data-owner-toolbar hidden>
+		<div class="toolbar-badges">
+			<StatusChip status="PASS" label="OWNER" />
+			<StatusChip status="PASS" label="SAFE FILTER ACTIVE" />
+		</div>
+		<div class="toolbar-actions">
+			<button type="button" class="media-pick mono" data-owner-lock data-i18n="studio.lock">
+				LOCK
+			</button>
+			<button type="button" class="btn-square studio-create-btn" data-open-composer>
+				<span data-i18n="studio.create">Create post</span>
+				<span aria-hidden="true">+</span>
+			</button>
+		</div>
+	</div>
+
+	<div class="posts-grid" data-local-posts></div>
+
+	<div class="card-surface empty-card" data-empty-state hidden={hasStaticPosts}>
+		<StatusChip status="WARN" label="0 POSTS" />
+		<p class="mono empty-text" data-empty-text data-i18n="studio.empty">
+			No posts yet.
+		</p>
+	</div>
+</div>
+
+<!-- Create Post Modal -->
+<dialog class="studio-dialog" id="post-composer-dialog" aria-labelledby="composer-title">
+	<div class="dialog-panel card-surface">
+		<div class="dialog-head">
+			<div class="dialog-head-left">
+				<StatusChip status="PASS" label="SAFE FILTER" />
+				<h3 id="composer-title" class="dialog-title" data-i18n="studio.modalTitle">New Blog Post</h3>
+			</div>
+			<button type="button" class="dialog-close mono" data-close-composer data-i18n="studio.close">
+				CLOSE [X]
+			</button>
+		</div>
+
+		<form class="composer-form" data-composer-form novalidate>
+			<div class="field">
+				<label class="mono field-label" for="post-title-input" data-i18n="studio.titleLabel">Title</label>
+				<input
+					id="post-title-input"
+					name="title"
+					type="text"
+					class="field-input"
+					required
+					placeholder="e.g. How I solved DP Bitmask in C++"
+					data-i18n-placeholder="studio.titlePh"
+				/>
+			</div>
+
+			<div class="field">
+				<label class="mono field-label" for="post-desc-input" data-i18n="studio.descLabel">
+					Short description
+				</label>
+				<input
+					id="post-desc-input"
+					name="description"
+					type="text"
+					class="field-input"
+					placeholder="Brief summary of what you learned..."
+					data-i18n-placeholder="studio.descPh"
+				/>
+			</div>
+
+			<div class="field">
+				<label class="mono field-label" for="post-body-input" data-i18n="studio.bodyLabel">Content</label>
+				<textarea
+					id="post-body-input"
+					name="body"
+					rows="5"
+					class="field-input field-textarea"
+					placeholder="Write your study log, Linux notes, or project update..."
+					data-i18n-placeholder="studio.bodyPh"
+				></textarea>
+			</div>
+
+			<div class="field">
+				<span class="mono field-label" data-i18n="studio.mediaLabel">
+					Media attachments (18+, horror/gore &amp; harsh audio blocked)
+				</span>
+				<div class="media-buttons">
+					<label class="media-pick mono">
+						<span data-i18n="studio.addImage">+ Image</span>
+						<input type="file" accept="image/*" multiple data-pick-media="image" hidden />
+					</label>
+					<label class="media-pick mono">
+						<span data-i18n="studio.addVideo">+ Video</span>
+						<input type="file" accept="video/*" data-pick-media="video" hidden />
+					</label>
+					<label class="media-pick mono">
+						<span data-i18n="studio.addAudio">+ Music / Audio</span>
+						<input type="file" accept="audio/*" data-pick-media="audio" hidden />
+					</label>
+				</div>
+
+				<div class="url-row">
+					<select class="field-input url-kind mono" data-url-kind aria-label="Media type">
+						<option value="image">IMG</option>
+						<option value="video">VID</option>
+						<option value="audio">AUD</option>
+					</select>
+					<input
+						type="url"
+						class="field-input url-input"
+						placeholder="Or paste safe https:// media URL (image / video / audio)"
+						data-url-input
+						data-i18n-placeholder="studio.urlPh"
+					/>
+					<button type="button" class="media-pick mono" data-add-url data-i18n="studio.addUrl">
+						Attach URL
+					</button>
+				</div>
+
+				<div class="media-preview-list" data-media-previews></div>
+			</div>
+
+			<div class="filter-alert mono" data-filter-alert hidden role="alert"></div>
+
+			<div class="dialog-actions">
+				<button type="button" class="media-pick mono" data-download-md data-i18n="studio.downloadMd">
+					Download .md
+				</button>
+				<button type="submit" class="btn-square publish-btn">
+					<span data-i18n="studio.publish">Publish post</span>
+					<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+						<path
+							d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
+							stroke="#121212"
+							stroke-width="1.5"
+							stroke-linecap="square"
+						/>
+					</svg>
+				</button>
+			</div>
+		</form>
+	</div>
+</dialog>
+
+<!-- Local Post Reader Modal -->
+<dialog class="studio-dialog" id="post-reader-dialog" aria-labelledby="reader-title">
+	<div class="dialog-panel card-surface">
+		<div class="dialog-head">
+			<span class="mono reader-date" data-reader-date></span>
+			<button type="button" class="dialog-close mono" data-close-reader data-i18n="studio.close">
+				CLOSE [X]
+			</button>
+		</div>
+		<h3 id="reader-title" class="reader-heading" data-reader-title></h3>
+		<p class="reader-desc" data-reader-desc></p>
+		<div class="reader-media" data-reader-media></div>
+		<div class="reader-body" data-reader-body></div>
+	</div>
+</dialog>
+
+<script>
+	import { screenText, validateMediaFile, validateMediaUrl } from '../scripts/contentFilter';
+	import { applyLang, getCurrentLang, t } from '../scripts/i18n';
+	import { getOwnerState, setOwnerState, verifyOwnerPasscode } from '../scripts/ownerGate';
+
+	type MediaKind = 'image' | 'video' | 'audio';
+	interface MediaItem {
+		kind: MediaKind;
+		src: string;
+		name: string;
+	}
+	interface LocalPost {
+		id: string;
+		title: string;
+		description: string;
+		body: string;
+		pubDate: string;
+		media: MediaItem[];
+	}
+
+	const POSTS_KEY = 'awinphz-local-posts';
+
+	let cleanupStudio: (() => void) | null = null;
+
+	function setupPostStudio() {
+		cleanupStudio?.();
+		const studio = document.querySelector<HTMLElement>('[data-post-studio]');
+		if (!studio) return;
+
+		const toolbar = studio.querySelector<HTMLElement>('[data-owner-toolbar]');
+		const listEl = studio.querySelector<HTMLElement>('[data-local-posts]');
+		const emptyEl = studio.querySelector<HTMLElement>('[data-empty-state]');
+		const emptyTextEl = studio.querySelector<HTMLElement>('[data-empty-text]');
+		const hasStatic = studio.dataset.hasStatic === 'true';
+		const maxItems = studio.dataset.limit ? Number(studio.dataset.limit) : Infinity;
+		const expectedPasscode = import.meta.env.PUBLIC_OWNER_PASSCODE || 'awinphz';
+
+		const composer = document.getElementById('post-composer-dialog') as HTMLDialogElement | null;
+		const reader = document.getElementById('post-reader-dialog') as HTMLDialogElement | null;
+		const form = document.querySelector<HTMLFormElement>('[data-composer-form]');
+		const alertBox = document.querySelector<HTMLElement>('[data-filter-alert]');
+		const previewsEl = document.querySelector<HTMLElement>('[data-media-previews]');
+
+	let pendingMedia: MediaItem[] = [];
+
+	function loadPosts(): LocalPost[] {
+		try {
+			const raw = localStorage.getItem(POSTS_KEY);
+			return raw ? (JSON.parse(raw) as LocalPost[]) : [];
+		} catch {
+			return [];
+		}
+	}
+
+	function savePosts(posts: LocalPost[]) {
+		localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
+	}
+
+	function showAlert(msg: string | null) {
+		if (!alertBox) return;
+		if (!msg) {
+			alertBox.hidden = true;
+			alertBox.textContent = '';
+			return;
+		}
+		alertBox.hidden = false;
+		alertBox.textContent = msg;
+	}
+
+	function fileToDataUrl(file: File): Promise<string> {
+		return new Promise((resolve, reject) => {
+			const r = new FileReader();
+			r.onload = () => resolve(String(r.result));
+			r.onerror = () => reject(new Error('Read failed'));
+			r.readAsDataURL(file);
+		});
+	}
+
+	function renderPreviews() {
+		if (!previewsEl) return;
+		previewsEl.replaceChildren();
+		pendingMedia.forEach((item, idx) => {
+			const row = document.createElement('div');
+			row.className = 'preview-chip mono';
+
+			const label = document.createElement('span');
+			label.textContent = `[${item.kind.toUpperCase()}] ${item.name}`;
+
+			const rm = document.createElement('button');
+			rm.type = 'button';
+			rm.className = 'preview-remove mono';
+			rm.textContent = '×';
+			rm.addEventListener('click', () => {
+				pendingMedia.splice(idx, 1);
+				renderPreviews();
+			});
+
+			row.append(label, rm);
+			previewsEl.appendChild(row);
+		});
+	}
+
+	function renderMediaElements(container: HTMLElement, media: MediaItem[]) {
+		container.replaceChildren();
+		for (const m of media) {
+			if (m.kind === 'image') {
+				const img = document.createElement('img');
+				img.src = m.src;
+				img.alt = m.name;
+				img.className = 'reader-img';
+				container.appendChild(img);
+			} else if (m.kind === 'video') {
+				const vid = document.createElement('video');
+				vid.src = m.src;
+				vid.controls = true;
+				vid.className = 'reader-video';
+				container.appendChild(vid);
+			} else {
+				const wrap = document.createElement('div');
+				wrap.className = 'reader-audio-wrap';
+				const cap = document.createElement('div');
+				cap.className = 'mono reader-audio-name';
+				cap.textContent = `♪ ${m.name}`;
+				const aud = document.createElement('audio');
+				aud.src = m.src;
+				aud.controls = true;
+				aud.className = 'reader-audio';
+				wrap.append(cap, aud);
+				container.appendChild(wrap);
+			}
+		}
+	}
+
+	function openReader(post: LocalPost) {
+		if (!reader) return;
+		const titleEl = reader.querySelector<HTMLElement>('[data-reader-title]');
+		const descEl = reader.querySelector<HTMLElement>('[data-reader-desc]');
+		const dateEl = reader.querySelector<HTMLElement>('[data-reader-date]');
+		const mediaEl = reader.querySelector<HTMLElement>('[data-reader-media]');
+		const bodyEl = reader.querySelector<HTMLElement>('[data-reader-body]');
+
+		if (titleEl) titleEl.textContent = post.title;
+		if (descEl) descEl.textContent = post.description;
+		if (dateEl) dateEl.textContent = new Date(post.pubDate).toLocaleDateString();
+		if (mediaEl) renderMediaElements(mediaEl, post.media);
+		if (bodyEl) bodyEl.textContent = post.body;
+
+		reader.showModal();
+	}
+
+	function renderPosts() {
+		if (!listEl || !emptyEl) return;
+		const isOwner = getOwnerState();
+		if (toolbar) toolbar.hidden = !isOwner;
+		if (emptyTextEl) emptyTextEl.dataset.i18n = isOwner ? 'studio.emptyOwner' : 'studio.empty';
+
+		const posts = isOwner ? loadPosts() : [];
+		listEl.replaceChildren();
+
+		const visible = posts.slice(0, maxItems);
+		emptyEl.hidden = hasStatic || visible.length > 0;
+
+		visible.forEach((post, idx) => {
+			const card = document.createElement('article');
+			card.className = 'card-surface card-glow post-card';
+
+			const meta = document.createElement('div');
+			meta.className = 'post-meta';
+
+			const idxEl = document.createElement('span');
+			idxEl.className = 'mono post-index';
+			idxEl.textContent = `POST_${String(idx + 1).padStart(2, '0')}`;
+
+			const rightMeta = document.createElement('div');
+			rightMeta.className = 'post-meta-actions';
+
+			const delBtn = document.createElement('button');
+			delBtn.type = 'button';
+			delBtn.className = 'post-delete mono';
+			delBtn.dataset.i18n = 'studio.delete';
+			delBtn.textContent = t('studio.delete');
+			delBtn.addEventListener('click', (e) => {
+				e.stopPropagation();
+				savePosts(loadPosts().filter((p) => p.id !== post.id));
+				renderPosts();
+			});
+
+			rightMeta.appendChild(delBtn);
+			meta.append(idxEl, rightMeta);
+
+			const title = document.createElement('h3');
+			title.className = 'post-title';
+			title.textContent = post.title;
+
+			const desc = document.createElement('p');
+			desc.className = 'post-desc';
+			desc.textContent = post.description || post.body.slice(0, 120);
+
+			card.append(meta, title, desc);
+
+			if (post.media.length > 0) {
+				const badges = document.createElement('div');
+				badges.className = 'media-tags mono';
+				badges.textContent = post.media.map((m) => `[${m.kind.toUpperCase()}]`).join(' ');
+				card.appendChild(badges);
+			}
+
+			const footer = document.createElement('div');
+			footer.className = 'post-footer';
+
+			const dateEl = document.createElement('span');
+			dateEl.className = 'mono post-date';
+			dateEl.textContent = new Date(post.pubDate).toLocaleDateString();
+
+			const readBtn = document.createElement('button');
+			readBtn.type = 'button';
+			readBtn.className = 'mono post-read-btn';
+			readBtn.dataset.i18n = 'journal.read';
+			readBtn.textContent = t('journal.read');
+			readBtn.addEventListener('click', () => openReader(post));
+
+			footer.append(dateEl, readBtn);
+			card.appendChild(footer);
+			listEl.appendChild(card);
+		});
+
+		applyLang(getCurrentLang());
+	}
+
+	document.querySelectorAll<HTMLButtonElement>('[data-open-composer]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			showAlert(null);
+			composer?.showModal();
+		});
+	});
+
+	document.querySelector('[data-close-composer]')?.addEventListener('click', () => composer?.close());
+	document.querySelector('[data-close-reader]')?.addEventListener('click', () => reader?.close());
+
+	document.querySelectorAll<HTMLInputElement>('[data-pick-media]').forEach((input) => {
+		input.addEventListener('change', async () => {
+			const kind = input.dataset.pickMedia as MediaKind;
+			const files = Array.from(input.files ?? []);
+			showAlert(null);
+
+			for (const file of files) {
+				const verdict = await validateMediaFile(file, kind);
+				if (!verdict.ok) {
+					showAlert(t(verdict.reasonKey ?? 'filter.nsfw'));
+					continue;
+				}
+				const src = await fileToDataUrl(file);
+				pendingMedia.push({ kind, src, name: file.name });
+			}
+			input.value = '';
+			renderPreviews();
+		});
+	});
+
+	document.querySelector('[data-add-url]')?.addEventListener('click', () => {
+		const urlInput = document.querySelector<HTMLInputElement>('[data-url-input]');
+		const kindSelect = document.querySelector<HTMLSelectElement>('[data-url-kind]');
+		if (!urlInput || !kindSelect) return;
+
+		const url = urlInput.value.trim();
+		if (!url) return;
+
+		const verdict = validateMediaUrl(url);
+		if (!verdict.ok) {
+			showAlert(t(verdict.reasonKey ?? 'filter.badUrl'));
+			return;
+		}
+		showAlert(null);
+		pendingMedia.push({
+			kind: kindSelect.value as MediaKind,
+			src: url,
+			name: url.split('/').pop() || 'external-media',
+		});
+		urlInput.value = '';
+		renderPreviews();
+	});
+
+	function buildMarkdown(title: string, description: string, body: string, media: MediaItem[]) {
+		const date = new Date().toISOString().slice(0, 10);
+		const mediaMd = media
+			.map((m) =>
+				m.kind === 'image'
+					? `![${m.name}](${m.src})`
+					: m.kind === 'video'
+						? `<video controls src="${m.src}"></video>`
+						: `<audio controls src="${m.src}"></audio>`,
+			)
+			.join('\n\n');
+		return `---\ntitle: '${title.replace(/'/g, "''")}'\ndescription: '${description.replace(/'/g, "''")}'\npubDate: '${date}'\n---\n\n${body}\n\n${mediaMd}\n`;
+	}
+
+	document.querySelector('[data-download-md]')?.addEventListener('click', () => {
+		if (!form) return;
+		const data = new FormData(form);
+		const title = String(data.get('title') ?? '').trim() || 'untitled-note';
+		const desc = String(data.get('description') ?? '').trim();
+		const body = String(data.get('body') ?? '').trim();
+
+		const textVerdict = screenText(`${title}\n${desc}\n${body}`);
+		if (!textVerdict.ok) {
+			showAlert(t(textVerdict.reasonKey ?? 'filter.nsfw'));
+			return;
+		}
+
+		const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'post';
+		const blob = new Blob([buildMarkdown(title, desc, body, pendingMedia)], { type: 'text/markdown' });
+		const a = document.createElement('a');
+		a.href = URL.createObjectURL(blob);
+		a.download = `${slug}.md`;
+		a.click();
+		URL.revokeObjectURL(a.href);
+	});
+
+	form?.addEventListener('submit', (e) => {
+		e.preventDefault();
+		const data = new FormData(form);
+		const title = String(data.get('title') ?? '').trim();
+		const description = String(data.get('description') ?? '').trim();
+		const body = String(data.get('body') ?? '').trim();
+
+		if (!title) {
+			showAlert(t('studio.missingTitle'));
+			return;
+		}
+
+		const textVerdict = screenText(`${title}\n${description}\n${body}`);
+		if (!textVerdict.ok) {
+			showAlert(t(textVerdict.reasonKey ?? 'filter.nsfw'));
+			return;
+		}
+
+		const nextPost: LocalPost = {
+			id: `post_${Date.now()}`,
+			title,
+			description,
+			body,
+			pubDate: new Date().toISOString(),
+			media: pendingMedia,
+		};
+
+		try {
+			const existing = loadPosts();
+			savePosts([nextPost, ...existing]);
+		} catch {
+			showAlert(t('studio.quotaErr'));
+			return;
+		}
+
+		form.reset();
+		pendingMedia = [];
+		renderPreviews();
+		showAlert(null);
+		composer?.close();
+		renderPosts();
+	});
+
+	function promptOwnerUnlock() {
+		if (getOwnerState()) {
+			renderPosts();
+			return;
+		}
+		const entered = window.prompt(t('studio.ownerPrompt'));
+		if (entered === null) return;
+		if (verifyOwnerPasscode(entered, expectedPasscode)) {
+			setOwnerState(true);
+			renderPosts();
+		} else {
+			window.alert(t('studio.wrongPass'));
+		}
+	}
+
+	const onKeyUnlock = (e: KeyboardEvent) => {
+		if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'o') {
+			e.preventDefault();
+			promptOwnerUnlock();
+		}
+	};
+
+	document.querySelector('[data-owner-lock]')?.addEventListener('click', () => {
+		setOwnerState(false);
+		renderPosts();
+	});
+
+	document.querySelectorAll<HTMLButtonElement>('[data-owner-unlock]').forEach((btn) => {
+		btn.addEventListener('click', promptOwnerUnlock);
+	});
+
+	document.addEventListener('keydown', onKeyUnlock);
+
+	renderPosts();
+
+	cleanupStudio = () => {
+		document.removeEventListener('keydown', onKeyUnlock);
+		document.querySelectorAll<HTMLButtonElement>('[data-owner-unlock]').forEach((btn) => {
+			btn.removeEventListener('click', promptOwnerUnlock);
+		});
+	};
+	}
+
+	document.addEventListener('astro:page-load', setupPostStudio);
+	document.addEventListener('astro:before-swap', () => cleanupStudio?.());
+</script>
+
+<style>
+	.studio-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+
+	.studio-toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+
+	.studio-toolbar[hidden] {
+		display: none;
+	}
+
+	.toolbar-badges,
+	.toolbar-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	.studio-create-btn {
+		padding: 9px 14px;
+		font-size: 14px;
+		line-height: 1;
+	}
+
+	.empty-card {
+		padding: 36px 24px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+	}
+
+	.empty-card[hidden] {
+		display: none;
+	}
+
+	.empty-text {
+		margin: 0;
+		font-size: 14px;
+		color: var(--text-muted);
+	}
+
+	.posts-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	.posts-grid:empty {
+		display: none;
+	}
+
+	.studio-wrap :global(.post-card) {
+		padding: 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.studio-wrap :global(.post-meta) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.studio-wrap :global(.post-index),
+	.studio-wrap :global(.post-date),
+	.studio-wrap :global(.media-tags) {
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.studio-wrap :global(.post-title) {
+		font-size: 22px;
+		line-height: 1.25;
+		letter-spacing: -0.6px;
+		color: var(--text-primary);
+	}
+
+	.studio-wrap :global(.post-desc) {
+		margin: 0;
+		font-size: 15px;
+		color: var(--text-muted);
+		flex: 1;
+	}
+
+	.studio-wrap :global(.post-footer) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-top: 14px;
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.studio-wrap :global(.post-read-btn),
+	.studio-wrap :global(.post-delete) {
+		background: transparent;
+		border: none;
+		padding: 0;
+		font-size: 12px;
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+
+	.studio-wrap :global(.post-read-btn:hover) {
+		color: #52a8ff;
+	}
+
+	.studio-wrap :global(.post-delete:hover) {
+		color: var(--text-primary);
+	}
+
+	.studio-dialog {
+		background: transparent;
+		border: none;
+		padding: 16px;
+		max-width: 680px;
+		width: calc(100% - 24px);
+		color: var(--text-primary);
+	}
+
+	.studio-dialog::backdrop {
+		background: var(--dialog-backdrop);
+		backdrop-filter: blur(8px);
+	}
+
+	.dialog-panel {
+		padding: 24px;
+		background-color: var(--surface);
+		border: 1px solid var(--border-ring);
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+
+	.dialog-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--border-ring);
+	}
+
+	.dialog-head-left {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+
+	.dialog-title,
+	.reader-heading {
+		font-size: 22px;
+		letter-spacing: -0.6px;
+		color: var(--text-primary);
+	}
+
+	.dialog-close {
+		background: var(--surface-inner);
+		border: 1px solid var(--border-ring);
+		border-radius: 0px;
+		padding: 6px 10px;
+		font-size: 12px;
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+
+	.composer-form {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.field-label {
+		font-size: 11px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.field-input {
+		width: 100%;
+		background-color: var(--surface-inner);
+		border: 1px solid var(--border-ring);
+		border-radius: 0px;
+		padding: 10px 12px;
+		font-family: var(--font-display);
+		font-size: 14px;
+		color: var(--text-primary);
+	}
+
+	.field-input:focus {
+		outline: 1px solid #52a8ff;
+	}
+
+	.field-textarea {
+		resize: vertical;
+	}
+
+	.media-buttons {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	.media-pick {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--surface-inner);
+		border: 1px solid var(--border-ring);
+		border-radius: 0px;
+		padding: 8px 12px;
+		font-size: 12px;
+		color: var(--text-secondary);
+		cursor: pointer;
+		white-space: nowrap;
+	}
+
+	.media-pick:hover {
+		border-color: #52a8ff;
+		color: var(--text-primary);
+	}
+
+	.url-row {
+		display: flex;
+		gap: 8px;
+		margin-top: 4px;
+	}
+
+	.url-kind {
+		width: 78px;
+		flex-shrink: 0;
+		font-size: 12px;
+	}
+
+	.url-input {
+		flex: 1;
+	}
+
+	.media-preview-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.media-preview-list :global(.preview-chip) {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		background: var(--chip-bg);
+		border-radius: 100px;
+		padding: 4px 10px;
+		font-size: 12px;
+		color: var(--text-secondary);
+	}
+
+	.media-preview-list :global(.preview-remove) {
+		background: transparent;
+		border: none;
+		color: var(--text-muted);
+		cursor: pointer;
+		padding: 0;
+		font-size: 14px;
+		line-height: 1;
+	}
+
+	.filter-alert {
+		padding: 10px 12px;
+		background: var(--chip-bg);
+		border-left: 2px solid var(--accent-fail);
+		font-size: 12px;
+		color: var(--text-primary);
+	}
+
+	.dialog-actions {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding-top: 8px;
+	}
+
+	.publish-btn {
+		padding: 10px 16px;
+		font-size: 14px;
+	}
+
+	.reader-desc {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: 15px;
+	}
+
+	.reader-media {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.reader-media :global(.reader-img),
+	.reader-media :global(.reader-video) {
+		width: 100%;
+		max-height: 360px;
+		object-fit: contain;
+		border: 1px solid var(--border-ring);
+		background: var(--surface-inner);
+	}
+
+	.reader-media :global(.reader-audio-wrap) {
+		padding: 12px;
+		border: 1px solid var(--border-ring);
+		background: var(--surface-inner);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.reader-media :global(.reader-audio) {
+		width: 100%;
+	}
+
+	.reader-body {
+		white-space: pre-wrap;
+		font-size: 15px;
+		line-height: 1.7;
+		color: var(--text-secondary);
+	}
+
+	@media (max-width: 768px) {
+		.posts-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.url-row {
+			flex-wrap: wrap;
+		}
+	}
+</style>
