@@ -1,0 +1,7 @@
+title: My personal website on internet
+date: 2026-12-29
+description: Deployed.
+
+Deployed.
+
+rei-diagram.png
