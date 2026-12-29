@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { CollectionEntry } from 'astro:content';
-import { generateHashtags } from './hashtags.ts';
 
 export interface UnifiedPost {
 	id: string;
@@ -10,7 +9,6 @@ export interface UnifiedPost {
 	description: string;
 	pubDate: Date;
 	updatedDate?: Date;
-	tags: string[];
 	coverImageUrl?: string;
 	bodyText: string;
 	txtHtml?: string;
@@ -147,7 +145,6 @@ export function parseTxtContent(
 		title,
 		description,
 		pubDate,
-		tags: generateHashtags(title, description, bodyText),
 		coverImageUrl,
 		bodyText,
 		txtHtml: renderTxtBodyHtml(bodyText, baseUrl),
@@ -200,7 +197,6 @@ export function mergeBlogPosts(
 			description,
 			pubDate: entry.data.pubDate ?? fallbackDate,
 			updatedDate: entry.data.updatedDate,
-			tags: generateHashtags(title, description, rawBody),
 			bodyText: rawBody,
 			mdEntry: entry,
 		};

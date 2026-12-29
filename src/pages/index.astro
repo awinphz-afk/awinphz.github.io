@@ -169,11 +169,6 @@ const topics = TOPICS;
 																)
 															}
 														</div>
-														<div class="vnoj-static-tags">
-															{post.tags.map((tag) => (
-																<span class="vnoj-tag vnoj-hashtag">{tag}</span>
-															))}
-														</div>
 													</div>
 												</article>
 											))}
@@ -551,17 +546,6 @@ const topics = TOPICS;
 		border: 1px solid var(--panel-border);
 		border-radius: 3px;
 		display: block;
-	}
-
-	.vnoj-static-tags {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
-		margin-top: 10px;
-	}
-
-	.vnoj-hashtag {
-		color: var(--link);
 	}
 
 	.vnoj-read-link {

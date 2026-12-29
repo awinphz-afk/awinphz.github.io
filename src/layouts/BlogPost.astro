@@ -14,10 +14,9 @@ interface Props {
 	updatedDate?: Date;
 	heroImage?: ImageMetadata;
 	coverImageUrl?: string;
-	tags?: string[];
 }
 
-const { title, description, pubDate, updatedDate, heroImage, coverImageUrl, tags = [] } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, coverImageUrl } = Astro.props;
 ---
 
 <!doctype html>
@@ -38,15 +37,6 @@ const { title, description, pubDate, updatedDate, heroImage, coverImageUrl, tags
 						</div>
 						<div class="vnoj-panel-body">
 							{description && <p class="vnoj-post-lead">{description}</p>}
-							{
-								tags.length > 0 && (
-									<div class="vnoj-post-tags">
-										{tags.map((tag) => (
-											<span class="vnoj-tag vnoj-post-hashtag">{tag}</span>
-										))}
-									</div>
-								)
-							}
 							{
 								heroImage ? (
 									<div class="vnoj-post-hero">
@@ -122,22 +112,11 @@ const { title, description, pubDate, updatedDate, heroImage, coverImageUrl, tags
 	}
 
 	.vnoj-post-lead {
-		margin: 0 0 12px;
+		margin: 0 0 16px;
 		color: var(--text-muted);
 		font-size: 14px;
 		border-bottom: 1px solid var(--panel-border);
 		padding-bottom: 10px;
-	}
-
-	.vnoj-post-tags {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
-		margin-bottom: 16px;
-	}
-
-	.vnoj-post-hashtag {
-		color: var(--link);
 	}
 
 	.vnoj-post-hero {
