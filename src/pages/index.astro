@@ -1,13 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import PostStudio from '../components/PostStudio.astro';
 import { PLATFORMS, SITE_DESCRIPTION, SITE_TITLE, TOPICS, withBase } from '../consts';
 import staticResources from '../data/resources.json';
-import { generateHashtags } from '../scripts/hashtags';
+import { getAllPosts } from '../scripts/posts';
 
 interface ResourceItem {
 	title: string;
@@ -18,9 +16,7 @@ interface ResourceItem {
 	image?: string;
 }
 
-const posts = (await getCollection('blog'))
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 6);
+const posts = (await getAllPosts()).slice(0, 6);
 
 const resources = (staticResources as ResourceItem[]) ?? [];
 const platforms = PLATFORMS;
@@ -124,7 +120,7 @@ const topics = TOPICS;
 							<!-- Tab 1: Newsfeed / Posts -->
 							<div class="vnoj-tab-panel" data-tab-panel="newsfeed">
 								{
-									posts.length > 0 && (
+									posts.length > 0 ? (
 										<div class="vnoj-feed-list">
 											{posts.map((post, idx) => (
 												<article class="vnoj-feed-item">
@@ -135,17 +131,17 @@ const topics = TOPICS;
 													</div>
 													<div class="vnoj-feed-body">
 														<a href={withBase(`/blog/${post.id}/`)} class="vnoj-feed-link">
-															{post.data.title}
+															{post.title}
 														</a>
 														<div class="vnoj-feed-meta">
 															<span aria-hidden="true">★</span>
 															<span class="handle-red">Awinphz</span>
 															<span data-i18n="feed.postedBy">đăng lúc</span>
-															<FormattedDate date={post.data.pubDate} />
+															<FormattedDate date={post.pubDate} />
 														</div>
-														<p class="vnoj-feed-desc">{post.data.description}</p>
+														{post.description && <p class="vnoj-feed-desc">{post.description}</p>}
 														<div class="vnoj-static-tags">
-															{generateHashtags(post.data.title, post.data.description, post.body ?? '').map((tag) => (
+															{post.tags.map((tag) => (
 																<span class="vnoj-tag vnoj-hashtag">{tag}</span>
 															))}
 														</div>
@@ -156,10 +152,27 @@ const topics = TOPICS;
 												</article>
 											))}
 										</div>
+									) : (
+										<div class="vnoj-feed-item">
+											<div class="vnoj-vote-col" aria-hidden="true">
+												<span>▲</span>
+												<strong>0</strong>
+												<span>▼</span>
+											</div>
+											<div class="vnoj-feed-body">
+												<h3 class="vnoj-feed-empty-title" data-i18n="feed.emptyTitle">
+													CHƯA CÓ BÀI VIẾT NÀO ĐƯỢC ĐĂNG
+												</h3>
+												<div class="vnoj-feed-meta">
+													<span aria-hidden="true">★</span>
+													<span class="handle-red">Awinphz</span>
+													<span data-i18n="feed.postedBy">đăng lúc</span>
+													<span>—</span>
+												</div>
+											</div>
+										</div>
 									)
 								}
-
-								<PostStudio hasStaticPosts={posts.length > 0} limit={6} />
 							</div>
 
 							<!-- Tab 2: Resources & Books -->
@@ -470,7 +483,9 @@ const topics = TOPICS;
 		min-width: 0;
 	}
 
-	.vnoj-feed-link {
+	.vnoj-feed-link,
+	.vnoj-feed-empty-title {
+		margin: 0;
 		font-size: 18px;
 		font-weight: 700;
 		color: var(--link);

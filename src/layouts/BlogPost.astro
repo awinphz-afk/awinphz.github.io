@@ -1,15 +1,23 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE, withBase } from '../consts';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface Props {
+	title: string;
+	description: string;
+	pubDate: Date;
+	updatedDate?: Date;
+	heroImage?: ImageMetadata;
+	coverImageUrl?: string;
+	tags?: string[];
+}
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, coverImageUrl, tags = [] } = Astro.props;
 ---
 
 <!doctype html>
@@ -29,12 +37,27 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 							<a href={withBase('/blog')} class="vnoj-back-link" data-i18n="post.back">← Tất cả bài viết</a>
 						</div>
 						<div class="vnoj-panel-body">
-							<p class="vnoj-post-lead">{description}</p>
+							{description && <p class="vnoj-post-lead">{description}</p>}
 							{
-								heroImage && (
+								tags.length > 0 && (
+									<div class="vnoj-post-tags">
+										{tags.map((tag) => (
+											<span class="vnoj-tag vnoj-post-hashtag">{tag}</span>
+										))}
+									</div>
+								)
+							}
+							{
+								heroImage ? (
 									<div class="vnoj-post-hero">
 										<Image width={960} height={480} src={heroImage} alt="" class="vnoj-post-img" />
 									</div>
+								) : (
+									coverImageUrl && (
+										<div class="vnoj-post-hero">
+											<img src={coverImageUrl} alt={title} class="vnoj-post-img" loading="lazy" />
+										</div>
+									)
 								)
 							}
 							<div class="vnoj-prose">
@@ -99,11 +122,22 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 	}
 
 	.vnoj-post-lead {
-		margin: 0 0 16px;
+		margin: 0 0 12px;
 		color: var(--text-muted);
 		font-size: 14px;
 		border-bottom: 1px solid var(--panel-border);
-		padding-bottom: 12px;
+		padding-bottom: 10px;
+	}
+
+	.vnoj-post-tags {
+		display: flex;
+		gap: 6px;
+		flex-wrap: wrap;
+		margin-bottom: 16px;
+	}
+
+	.vnoj-post-hashtag {
+		color: var(--link);
 	}
 
 	.vnoj-post-hero {

@@ -1,15 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import PostStudio from '../../components/PostStudio.astro';
 import { SITE_DESCRIPTION, SITE_TITLE, withBase } from '../../consts';
+import { getAllPosts } from '../../scripts/posts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getAllPosts();
 ---
 
 <!doctype html>
@@ -34,7 +31,7 @@ const posts = (await getCollection('blog')).sort(
 					</div>
 
 					{
-						posts.length > 0 && (
+						posts.length > 0 ? (
 							<div class="vnoj-table-wrap">
 								<table class="vnoj-table">
 									<thead>
@@ -51,25 +48,25 @@ const posts = (await getCollection('blog')).sort(
 												<td class="col-id mono">LOG_{String(idx + 1).padStart(2, '0')}</td>
 												<td>
 													<a href={withBase(`/blog/${post.id}/`)} class="vnoj-row-title">
-														{post.data.title}
+														{post.title}
 													</a>
 												</td>
-												<td class="vnoj-row-desc">{post.data.description}</td>
+												<td class="vnoj-row-desc">{post.description}</td>
 												<td class="col-date mono">
-													<FormattedDate date={post.data.pubDate} />
+													<FormattedDate date={post.pubDate} />
 												</td>
 											</tr>
 										))}
 									</tbody>
 								</table>
 							</div>
+						) : (
+							<div class="vnoj-archive-empty" data-i18n="archive.empty">
+								Chưa có bài viết nào.
+							</div>
 						)
 					}
 				</section>
-
-				<div class="vnoj-studio-space">
-					<PostStudio hasStaticPosts={posts.length > 0} />
-				</div>
 			</div>
 		</main>
 
@@ -117,7 +114,10 @@ const posts = (await getCollection('blog')).sort(
 		color: var(--text-muted);
 	}
 
-	.vnoj-studio-space {
-		margin-top: 18px;
+	.vnoj-archive-empty {
+		padding: 16px;
+		border-top: 1px solid var(--panel-border);
+		color: var(--text-muted);
+		font-size: 13.5px;
 	}
 </style>
