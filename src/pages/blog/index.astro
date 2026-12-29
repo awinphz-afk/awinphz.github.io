@@ -5,7 +5,7 @@ import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import PostStudio from '../../components/PostStudio.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_DESCRIPTION, SITE_TITLE, withBase } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -50,7 +50,7 @@ const posts = (await getCollection('blog')).sort(
 											<tr>
 												<td class="col-id mono">LOG_{String(idx + 1).padStart(2, '0')}</td>
 												<td>
-													<a href={`/blog/${post.id}/`} class="vnoj-row-title">
+													<a href={withBase(`/blog/${post.id}/`)} class="vnoj-row-title">
 														{post.data.title}
 													</a>
 												</td>

@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import PostStudio from '../components/PostStudio.astro';
-import { PLATFORMS, SITE_DESCRIPTION, SITE_TITLE, TOPICS } from '../consts';
+import { PLATFORMS, SITE_DESCRIPTION, SITE_TITLE, TOPICS, withBase } from '../consts';
 import staticResources from '../data/resources.json';
 import { generateHashtags } from '../scripts/hashtags';
 
@@ -46,9 +46,9 @@ const topics = TOPICS;
 					<div class="vnoj-panel-body vnoj-welcome-body">
 						<p>
 							<span data-i18n="welcome.p3Prefix">Xem </span>
-							<a href="/blog" data-i18n="welcome.p3PostsLink">danh sách bài viết</a>
+							<a href={withBase('/blog')} data-i18n="welcome.p3PostsLink">danh sách bài viết</a>
 							<span data-i18n="welcome.p3Mid1">, </span>
-							<a href="/about" data-i18n="welcome.p3AboutLink">Giới thiệu</a>
+							<a href={withBase('/about')} data-i18n="welcome.p3AboutLink">Giới thiệu</a>
 							<span data-i18n="welcome.p3Mid2">, hoặc </span>
 							<a href="https://github.com/awinphz-afk" target="_blank" rel="noreferrer" data-i18n="welcome.p3GhLink">GitHub</a>.
 						</p>
@@ -134,7 +134,7 @@ const topics = TOPICS;
 														<span>▼</span>
 													</div>
 													<div class="vnoj-feed-body">
-														<a href={`/blog/${post.id}/`} class="vnoj-feed-link">
+														<a href={withBase(`/blog/${post.id}/`)} class="vnoj-feed-link">
 															{post.data.title}
 														</a>
 														<div class="vnoj-feed-meta">
@@ -149,7 +149,7 @@ const topics = TOPICS;
 																<span class="vnoj-tag vnoj-hashtag">{tag}</span>
 															))}
 														</div>
-														<a href={`/blog/${post.id}/`} class="vnoj-read-link" data-i18n="feed.readMore">
+														<a href={withBase(`/blog/${post.id}/`)} class="vnoj-read-link" data-i18n="feed.readMore">
 															Đọc bài viết →
 														</a>
 													</div>

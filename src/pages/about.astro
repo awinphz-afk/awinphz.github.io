@@ -4,7 +4,7 @@ import AvatarImage from '../assets/avatar.png';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE, TOPICS } from '../consts';
+import { SITE_TITLE, TOPICS, withBase } from '../consts';
 
 const interests = TOPICS;
 ---
@@ -89,7 +89,7 @@ const interests = TOPICS;
 						</div>
 
 						<div class="vnoj-about-actions">
-							<a href="/" class="vnoj-btn vnoj-btn-primary" data-i18n="about.backHome">
+							<a href={withBase('/')} class="vnoj-btn vnoj-btn-primary" data-i18n="about.backHome">
 								Đã xem xong chưa nè? Quay lại trang chủ nha!!
 							</a>
 						</div>

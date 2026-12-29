@@ -1,18 +1,20 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, withBase } from '../consts';
 
-const pathname = Astro.url.pathname;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const blogBase = withBase('/blog');
+const aboutBase = withBase('/about');
 
 const navLinks = [
-	{ href: '/blog', label: 'BÀI VIẾT', i18n: 'nav.posts' },
-	{ href: '/about', label: 'GIỚI THIỆU', i18n: 'nav.about' },
+	{ href: blogBase, label: 'BÀI VIẾT', i18n: 'nav.posts' },
+	{ href: aboutBase, label: 'GIỚI THIỆU', i18n: 'nav.about' },
 ];
 ---
 
 <header class="vnoj-navbar">
 	<div class="vnoj-nav-inner">
 		<div class="vnoj-nav-left">
-			<a href="/" class="vnoj-brand" aria-label={SITE_TITLE}>
+			<a href={withBase('/')} class="vnoj-brand" aria-label={SITE_TITLE}>
 				<svg class="vnoj-logo" width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
 					<!-- Tux penguin body & flippers -->
 					<path d="M32 6C23 6 19 13 19 22c0 5-5 11-7 19-1 4 2 7 5 5 3-2 4-4 5-4 1 6 5 11 10 11s9-5 10-11c1 0 2 2 5 4 3 2 6-1 5-5-2-8-7-14-7-19 0-9-4-16-13-16Z" fill="#0d0d0d" stroke="#2c2c2c" stroke-width="1.2" />
@@ -38,8 +40,8 @@ const navLinks = [
 				{
 					navLinks.map((item) => {
 						const isActive =
-							(item.href === '/blog' && pathname.startsWith('/blog')) ||
-							(item.href === '/about' && pathname === '/about');
+							(item.href === blogBase && pathname.startsWith(blogBase)) ||
+							(item.href === aboutBase && pathname === aboutBase);
 						return (
 							<a
 								href={item.href}

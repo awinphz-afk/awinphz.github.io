@@ -2,6 +2,12 @@ export const SITE_TITLE = 'Awinphz';
 export const SITE_DESCRIPTION =
 	'High school student notebook on Computer Science, Linux, Cybersecurity, C++ competitive programming, and projects, aiming for VNU-HCM.';
 
+export function withBase(path = '/'): string {
+	const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+	const clean = path.startsWith('/') ? path : `/${path}`;
+	return `${base}${clean}` || '/';
+}
+
 export interface StudyPlatform {
 	name: string;
 	url: string;

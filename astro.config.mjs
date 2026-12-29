@@ -6,6 +6,7 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://awinphz-afk.github.io',
+	site: process.env.ASTRO_SITE || 'https://awinphz-afk.github.io',
+	base: process.env.ASTRO_BASE || '/',
 	integrations: [mdx(), sitemap()],
 });
