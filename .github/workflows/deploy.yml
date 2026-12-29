@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        run: curl -sSL "https://github.com/${{ github.repository }}/archive/refs/heads/main.tar.gz" | tar -xz --strip-components=1
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
