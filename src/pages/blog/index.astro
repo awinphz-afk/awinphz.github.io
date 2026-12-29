@@ -1,12 +1,10 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import PostStudio from '../../components/PostStudio.astro';
-import StatusChip from '../../components/StatusChip.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
@@ -15,63 +13,63 @@ const posts = (await getCollection('blog')).sort(
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 	<head>
-		<BaseHead title={`Journal — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Bài viết · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
 
-		<main class="archive-main">
-			<div class="container">
-				<header class="archive-header">
-					<StatusChip status="PASS" label={`${posts.length} ENTRIES`} />
-					<h1 class="headline-fluid" data-i18n="archive.title">Personal Journal &amp; Study Notes</h1>
-					<p class="archive-sub" data-i18n="archive.sub">
-						Notes from my high school journey: C++, Linux, Cybersecurity, Git, and side projects.
-					</p>
-				</header>
+		<main class="vnoj-archive-main">
+			<div class="vnoj-container">
+				<section class="vnoj-panel vnoj-archive-panel">
+					<div class="vnoj-panel-head">
+						<span data-i18n="archive.title">Danh sách bài viết</span>
+						<span class="mono vnoj-count">{posts.length}</span>
+					</div>
+					<div class="vnoj-panel-body">
+						<p class="vnoj-archive-sub" data-i18n="archive.sub">
+							Ghi chép học tập cấp 3 về C++, Linux, Cybersecurity và dự án cá nhân.
+						</p>
+					</div>
 
-				{
-					posts.length > 0 && (
-						<div class="archive-grid static-archive-grid">
-							{
-								posts.map((post, idx) => (
-									<a href={`/blog/${post.id}/`} class="card-surface card-glow archive-card">
-										{post.data.heroImage && (
-											<div class="thumb-wrap">
-												<Image
-													width={720}
-													height={360}
-													src={post.data.heroImage}
-													alt=""
-													class="thumb-img"
-												/>
-												<div class="thumb-scrim scrim" aria-hidden="true" />
-											</div>
-										)}
-										<div class="card-body">
-											<div class="card-meta">
-												<span class="mono card-id">entry_{String(idx + 1).padStart(2, '0')}</span>
-												<StatusChip status="PASS" label="PUBLISHED" />
-											</div>
-											<h2 class="card-title">{post.data.title}</h2>
-											<p class="card-desc">{post.data.description}</p>
-											<div class="card-footer">
-												<span class="mono card-date">
+					{
+						posts.length > 0 && (
+							<div class="vnoj-table-wrap">
+								<table class="vnoj-table">
+									<thead>
+										<tr>
+											<th class="col-id" data-i18n="archive.colCode">Mã</th>
+											<th data-i18n="archive.colTitle">Tiêu đề</th>
+											<th data-i18n="archive.colDesc">Mô tả</th>
+											<th class="col-date" data-i18n="archive.colDate">Ngày đăng</th>
+										</tr>
+									</thead>
+									<tbody>
+										{posts.map((post, idx) => (
+											<tr>
+												<td class="col-id mono">LOG_{String(idx + 1).padStart(2, '0')}</td>
+												<td>
+													<a href={`/blog/${post.id}/`} class="vnoj-row-title">
+														{post.data.title}
+													</a>
+												</td>
+												<td class="vnoj-row-desc">{post.data.description}</td>
+												<td class="col-date mono">
 													<FormattedDate date={post.data.pubDate} />
-												</span>
-												<span class="mono card-cta" data-i18n="archive.open">OPEN LOG ↗</span>
-											</div>
-										</div>
-									</a>
-								))
-							}
-						</div>
-					)
-				}
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						)
+					}
+				</section>
 
-				<PostStudio hasStaticPosts={posts.length > 0} />
+				<div class="vnoj-studio-space">
+					<PostStudio hasStaticPosts={posts.length > 0} />
+				</div>
 			</div>
 		</main>
 
@@ -80,140 +78,46 @@ const posts = (await getCollection('blog')).sort(
 </html>
 
 <style>
-	.archive-main {
-		padding-top: 140px;
-		padding-bottom: 96px;
-		min-height: 100svh;
+	.vnoj-archive-main {
+		padding-top: 22px;
+		padding-bottom: 24px;
 	}
 
-	.archive-header {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 16px;
-		padding-bottom: 40px;
-		margin-bottom: 40px;
-		border-bottom: 1px solid var(--border-ring);
+	.vnoj-count {
+		font-size: 13px;
+		color: var(--text-muted);
 	}
 
-	.archive-sub {
+	.vnoj-archive-sub {
 		margin: 0;
-		max-width: 560px;
-		color: var(--text-muted);
-		font-size: 16px;
-	}
-
-	.archive-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
-	}
-
-	.static-archive-grid {
-		margin-bottom: 24px;
-	}
-
-	.archive-card {
-		display: flex;
-		flex-direction: column;
-		transition: border-color 0.2s ease;
-	}
-
-	.archive-card:first-child {
-		grid-column: 1 / -1;
-	}
-
-	.archive-card:hover {
-		border-color: #52a8ff;
-	}
-
-	.thumb-wrap {
-		position: relative;
-		width: 100%;
-		aspect-ratio: 21 / 9;
-		overflow: hidden;
-		border-bottom: 1px solid var(--border-ring);
-	}
-
-	.thumb-img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		filter: grayscale(100%) contrast(1.1) brightness(0.72);
-	}
-
-	.thumb-scrim {
-		position: absolute;
-		inset: 0;
-	}
-
-	.card-body {
-		padding: 24px;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		flex: 1;
-	}
-
-	.card-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.card-id {
-		font-size: 12px;
+		font-size: 13.5px;
 		color: var(--text-muted);
 	}
 
-	.card-title {
-		font-size: 24px;
-		line-height: 1.2;
-		letter-spacing: -0.8px;
-		color: var(--text-primary);
+	.vnoj-table-wrap {
+		overflow-x: auto;
 	}
 
-	.archive-card:first-child .card-title {
-		font-size: 32px;
-		letter-spacing: -1.2px;
-	}
-
-	.card-desc {
-		margin: 0;
-		font-size: 15px;
-		color: var(--text-muted);
-		flex: 1;
-	}
-
-	.card-footer {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding-top: 16px;
-		border-top: 1px solid var(--border-subtle);
-	}
-
-	.card-date,
-	.card-cta {
-		font-size: 12px;
+	.col-id {
+		width: 90px;
 		color: var(--text-muted);
 	}
 
-	.archive-card:hover .card-cta {
-		color: #52a8ff;
+	.vnoj-row-title {
+		font-weight: 600;
 	}
 
-	@media (max-width: 768px) {
-		.archive-main {
-			padding-top: 112px;
-		}
+	.vnoj-row-desc {
+		color: var(--text-muted);
+	}
 
-		.archive-grid {
-			grid-template-columns: 1fr;
-		}
+	.col-date {
+		width: 140px;
+		white-space: nowrap;
+		color: var(--text-muted);
+	}
 
-		.thumb-wrap {
-			aspect-ratio: 16 / 9;
-		}
+	.vnoj-studio-space {
+		margin-top: 18px;
 	}
 </style>

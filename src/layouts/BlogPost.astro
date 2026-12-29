@@ -5,7 +5,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import StatusChip from '../components/StatusChip.astro';
+import { SITE_TITLE } from '../consts';
 
 type Props = CollectionEntry<'blog'>['data'];
 
@@ -13,52 +13,67 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={`${title} · ${SITE_TITLE}`} description={description} />
 	</head>
-
 	<body>
 		<Header />
 
-		<main class="post-main">
-			<article class="container post-container">
-				<header class="post-header">
-					<div class="post-topline">
-						<a href="/blog" class="mono back-link" data-i18n="post.back">← ALL ENTRIES</a>
-						<StatusChip status="PASS" label="LOG ENTRY" />
-					</div>
-
-					<h1 class="headline-fluid">{title}</h1>
-					<p class="post-lead">{description}</p>
-
-					<div class="post-dates">
-						<span class="mono">
-							PUBLISHED: <FormattedDate date={pubDate} />
-						</span>
-						{
-							updatedDate && (
-								<span class="mono">
-									UPDATED: <FormattedDate date={updatedDate} />
-								</span>
-							)
-						}
-					</div>
-				</header>
-
-				{
-					heroImage && (
-						<div class="hero-frame">
-							<Image width={1120} height={540} src={heroImage} alt="" class="hero-img" />
-							<div class="hero-frame-scrim scrim" aria-hidden="true" />
+		<main class="vnoj-post-main">
+			<div class="vnoj-container">
+				<div class="vnoj-post-layout">
+					<article class="vnoj-panel">
+						<div class="vnoj-panel-head">
+							<span>{title}</span>
+							<a href="/blog" class="vnoj-back-link" data-i18n="post.back">← Tất cả bài viết</a>
 						</div>
-					)
-				}
+						<div class="vnoj-panel-body">
+							<p class="vnoj-post-lead">{description}</p>
+							{
+								heroImage && (
+									<div class="vnoj-post-hero">
+										<Image width={960} height={480} src={heroImage} alt="" class="vnoj-post-img" />
+									</div>
+								)
+							}
+							<div class="vnoj-prose">
+								<slot />
+							</div>
+						</div>
+					</article>
 
-				<div class="prose post-body">
-					<slot />
+					<aside class="vnoj-panel vnoj-post-meta-box">
+						<div class="vnoj-panel-head">
+							<span data-i18n="post.info">Thông tin bài viết</span>
+						</div>
+						<table class="vnoj-table">
+							<tbody>
+								<tr>
+									<td data-i18n="post.author">Tác giả</td>
+									<td class="handle-red">Awinphz</td>
+								</tr>
+								<tr>
+									<td data-i18n="post.published">Ngày đăng</td>
+									<td class="mono">
+										<FormattedDate date={pubDate} />
+									</td>
+								</tr>
+								{
+									updatedDate && (
+										<tr>
+											<td data-i18n="post.updated">Cập nhật</td>
+											<td class="mono">
+												<FormattedDate date={updatedDate} />
+											</td>
+										</tr>
+									)
+								}
+							</tbody>
+						</table>
+					</aside>
 				</div>
-			</article>
+			</div>
 		</main>
 
 		<Footer />
@@ -66,90 +81,46 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 </html>
 
 <style>
-	.post-main {
-		padding-top: 140px;
-		padding-bottom: 96px;
-		min-height: 100svh;
+	.vnoj-post-main {
+		padding-top: 22px;
+		padding-bottom: 24px;
 	}
 
-	.post-container {
-		max-width: 840px;
+	.vnoj-post-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 280px;
+		gap: 20px;
+		align-items: start;
 	}
 
-	.post-header {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 18px;
-		padding-bottom: 32px;
-		border-bottom: 1px solid var(--border-ring);
-		margin-bottom: 32px;
+	.vnoj-back-link {
+		font-size: 13px;
+		font-weight: 500;
 	}
 
-	.post-topline {
-		width: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-	}
-
-	.back-link {
-		font-size: 12px;
+	.vnoj-post-lead {
+		margin: 0 0 16px;
 		color: var(--text-muted);
-		transition: color 0.15s ease;
+		font-size: 14px;
+		border-bottom: 1px solid var(--panel-border);
+		padding-bottom: 12px;
 	}
 
-	.back-link:hover {
-		color: #52a8ff;
+	.vnoj-post-hero {
+		margin-bottom: 16px;
 	}
 
-	.post-lead {
-		margin: 0;
-		font-size: 18px;
-		color: var(--text-muted);
-		max-width: 640px;
-	}
-
-	.post-dates {
-		display: flex;
-		align-items: center;
-		gap: 24px;
-		flex-wrap: wrap;
-		font-size: 12px;
-		color: var(--text-muted);
-	}
-
-	.hero-frame {
-		position: relative;
-		width: 100%;
-		margin-bottom: 40px;
-		border: 1px solid var(--border-ring);
-		background-color: var(--surface);
-		overflow: hidden;
-	}
-
-	.hero-img {
-		display: block;
+	.vnoj-post-img {
 		width: 100%;
 		height: auto;
-		object-fit: cover;
-		filter: grayscale(100%) contrast(1.08) brightness(0.8);
+		border: 1px solid var(--panel-border);
+		border-radius: 3px;
+		display: block;
 	}
 
-	.hero-frame-scrim {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-	}
-
-	.post-body {
-		max-width: 720px;
-	}
-
-	@media (max-width: 768px) {
-		.post-main {
-			padding-top: 112px;
+	@media (max-width: 900px) {
+		.vnoj-post-layout {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>

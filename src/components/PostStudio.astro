@@ -1,6 +1,4 @@
 ---
-import StatusChip from './StatusChip.astro';
-
 interface Props {
 	hasStaticPosts: boolean;
 	limit?: number;
@@ -9,142 +7,137 @@ interface Props {
 const { hasStaticPosts, limit } = Astro.props;
 ---
 
-<div class="studio-wrap" data-post-studio data-has-static={String(hasStaticPosts)} data-limit={limit ?? ''}>
-	<div class="studio-toolbar" data-owner-toolbar hidden>
-		<div class="toolbar-badges">
-			<StatusChip status="PASS" label="OWNER" />
-			<StatusChip status="PASS" label="SAFE FILTER ACTIVE" />
-		</div>
-		<div class="toolbar-actions">
-			<button type="button" class="media-pick mono" data-owner-lock data-i18n="studio.lock">
-				LOCK
+<div class="vnoj-studio" data-post-studio data-has-static={String(hasStaticPosts)} data-limit={limit ?? ''}>
+	<div class="vnoj-studio-toolbar" data-owner-toolbar hidden>
+		<span class="vnoj-tag" data-i18n="studio.ownerBadge">Chế độ chủ blog</span>
+		<div class="vnoj-studio-actions">
+			<button type="button" class="vnoj-btn" data-owner-lock data-i18n="studio.lock">
+				Khoá quyền đăng
 			</button>
-			<button type="button" class="btn-square studio-create-btn" data-open-composer>
-				<span data-i18n="studio.create">Create post</span>
-				<span aria-hidden="true">+</span>
+			<button type="button" class="vnoj-btn vnoj-btn-primary" data-open-composer data-i18n="studio.create">
+				+ Tạo bài post
 			</button>
 		</div>
 	</div>
 
-	<div class="posts-grid" data-local-posts></div>
+	<div class="vnoj-local-list" data-local-posts></div>
 
-	<div class="card-surface empty-card" data-empty-state hidden={hasStaticPosts}>
-		<StatusChip status="WARN" label="0 POSTS" />
-		<p class="mono empty-text" data-empty-text data-i18n="studio.empty">
-			No posts yet.
-		</p>
+	<div class="vnoj-feed-empty" data-empty-state hidden={hasStaticPosts}>
+		<div class="vnoj-vote-col" aria-hidden="true">
+			<span>▲</span>
+			<strong>0</strong>
+			<span>▼</span>
+		</div>
+		<div class="vnoj-feed-body">
+			<h3 class="vnoj-feed-title" data-i18n="feed.emptyTitle">CHƯA CÓ BÀI VIẾT NÀO ĐƯỢC ĐĂNG</h3>
+			<div class="vnoj-feed-meta">
+				<span aria-hidden="true">★</span>
+				<span class="handle-red">Awinphz</span>
+				<span data-i18n="feed.postedBy">đăng lúc</span>
+				<span>—</span>
+			</div>
+		</div>
 	</div>
 </div>
 
 <!-- Create Post Modal -->
-<dialog class="studio-dialog" id="post-composer-dialog" aria-labelledby="composer-title">
-	<div class="dialog-panel card-surface">
-		<div class="dialog-head">
-			<div class="dialog-head-left">
-				<StatusChip status="PASS" label="SAFE FILTER" />
-				<h3 id="composer-title" class="dialog-title" data-i18n="studio.modalTitle">New Blog Post</h3>
-			</div>
-			<button type="button" class="dialog-close mono" data-close-composer data-i18n="studio.close">
-				CLOSE [X]
-			</button>
+<dialog class="vnoj-dialog" id="post-composer-dialog" aria-labelledby="composer-title">
+	<div class="vnoj-panel">
+		<div class="vnoj-panel-head">
+			<span id="composer-title" data-i18n="studio.modalTitle">Tạo bài viết mới</span>
+			<button type="button" class="vnoj-btn" data-close-composer data-i18n="studio.close">Đóng</button>
 		</div>
 
-		<form class="composer-form" data-composer-form novalidate>
-			<div class="field">
-				<label class="mono field-label" for="post-title-input" data-i18n="studio.titleLabel">Title</label>
+		<form class="vnoj-form" data-composer-form novalidate>
+			<label class="vnoj-field">
+				<span class="vnoj-label" data-i18n="studio.titleLabel">Tiêu đề</span>
 				<input
-					id="post-title-input"
 					name="title"
 					type="text"
-					class="field-input"
+					class="vnoj-input"
 					required
-					placeholder="e.g. How I solved DP Bitmask in C++"
+					placeholder="VD: Ghi chép DP Bitmask bằng C++"
 					data-i18n-placeholder="studio.titlePh"
 				/>
-			</div>
+			</label>
 
-			<div class="field">
-				<label class="mono field-label" for="post-desc-input" data-i18n="studio.descLabel">
-					Short description
-				</label>
+			<label class="vnoj-field">
+				<span class="vnoj-label" data-i18n="studio.descLabel">Mô tả ngắn</span>
 				<input
-					id="post-desc-input"
 					name="description"
 					type="text"
-					class="field-input"
-					placeholder="Brief summary of what you learned..."
+					class="vnoj-input"
+					placeholder="Tóm tắt nhanh điều bạn học được..."
 					data-i18n-placeholder="studio.descPh"
 				/>
-			</div>
+			</label>
 
-			<div class="field">
-				<label class="mono field-label" for="post-body-input" data-i18n="studio.bodyLabel">Content</label>
+			<label class="vnoj-field">
+				<span class="vnoj-label" data-i18n="studio.bodyLabel">Nội dung</span>
 				<textarea
-					id="post-body-input"
 					name="body"
 					rows="5"
-					class="field-input field-textarea"
-					placeholder="Write your study log, Linux notes, or project update..."
+					class="vnoj-input vnoj-textarea"
+					placeholder="Viết ghi chép học tập, Linux, CTF hoặc nhật ký làm dự án..."
 					data-i18n-placeholder="studio.bodyPh"
 				></textarea>
-			</div>
+			</label>
 
-			<div class="field">
-				<span class="mono field-label" data-i18n="studio.mediaLabel">
-					Media attachments (18+, horror/gore &amp; harsh audio blocked)
+			<div class="vnoj-field">
+				<span class="vnoj-label" data-i18n="studio.mediaLabel">
+					Đính kèm media (tự chặn ảnh 18+, kinh dị &amp; âm thanh khó nghe)
 				</span>
-				<div class="media-buttons">
-					<label class="media-pick mono">
-						<span data-i18n="studio.addImage">+ Image</span>
+				<div class="vnoj-media-row">
+					<label class="vnoj-btn">
+						<span data-i18n="studio.addImage">+ Hình ảnh</span>
 						<input type="file" accept="image/*" multiple data-pick-media="image" hidden />
 					</label>
-					<label class="media-pick mono">
+					<label class="vnoj-btn">
 						<span data-i18n="studio.addVideo">+ Video</span>
 						<input type="file" accept="video/*" data-pick-media="video" hidden />
 					</label>
-					<label class="media-pick mono">
-						<span data-i18n="studio.addAudio">+ Music / Audio</span>
+					<label class="vnoj-btn">
+						<span data-i18n="studio.addAudio">+ Âm nhạc</span>
 						<input type="file" accept="audio/*" data-pick-media="audio" hidden />
 					</label>
 				</div>
 
-				<div class="url-row">
-					<select class="field-input url-kind mono" data-url-kind aria-label="Media type">
+				<div class="vnoj-url-row">
+					<select class="vnoj-input vnoj-url-kind mono" data-url-kind aria-label="Media type">
 						<option value="image">IMG</option>
 						<option value="video">VID</option>
 						<option value="audio">AUD</option>
 					</select>
 					<input
 						type="url"
-						class="field-input url-input"
-						placeholder="Or paste safe https:// media URL (image / video / audio)"
+						class="vnoj-input vnoj-url-input"
+						placeholder="Hoặc dán link https:// an toàn (ảnh / video / nhạc)"
 						data-url-input
 						data-i18n-placeholder="studio.urlPh"
 					/>
-					<button type="button" class="media-pick mono" data-add-url data-i18n="studio.addUrl">
-						Attach URL
+					<button type="button" class="vnoj-btn" data-add-url data-i18n="studio.addUrl">
+						Thêm link
 					</button>
 				</div>
 
-				<div class="media-preview-list" data-media-previews></div>
+				<div class="vnoj-preview-list" data-media-previews></div>
 			</div>
 
-			<div class="filter-alert mono" data-filter-alert hidden role="alert"></div>
+			<div class="vnoj-field">
+				<span class="vnoj-label">Auto hashtags</span>
+				<div class="vnoj-preview-list" data-auto-tags>
+					<span class="vnoj-tag">#blog</span>
+				</div>
+			</div>
 
-			<div class="dialog-actions">
-				<button type="button" class="media-pick mono" data-download-md data-i18n="studio.downloadMd">
-					Download .md
+			<div class="vnoj-alert" data-filter-alert hidden role="alert"></div>
+
+			<div class="vnoj-form-actions">
+				<button type="button" class="vnoj-btn" data-download-md data-i18n="studio.downloadMd">
+					Tải file .md
 				</button>
-				<button type="submit" class="btn-square publish-btn">
-					<span data-i18n="studio.publish">Publish post</span>
-					<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-						<path
-							d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
-							stroke="#121212"
-							stroke-width="1.5"
-							stroke-linecap="square"
-						/>
-					</svg>
+				<button type="submit" class="vnoj-btn vnoj-btn-primary" data-i18n="studio.publish">
+					Đăng bài
 				</button>
 			</div>
 		</form>
@@ -152,23 +145,29 @@ const { hasStaticPosts, limit } = Astro.props;
 </dialog>
 
 <!-- Local Post Reader Modal -->
-<dialog class="studio-dialog" id="post-reader-dialog" aria-labelledby="reader-title">
-	<div class="dialog-panel card-surface">
-		<div class="dialog-head">
-			<span class="mono reader-date" data-reader-date></span>
-			<button type="button" class="dialog-close mono" data-close-reader data-i18n="studio.close">
-				CLOSE [X]
-			</button>
+<dialog class="vnoj-dialog" id="post-reader-dialog" aria-labelledby="reader-title">
+	<div class="vnoj-panel">
+		<div class="vnoj-panel-head">
+			<span id="reader-title" data-reader-title></span>
+			<button type="button" class="vnoj-btn" data-close-reader data-i18n="studio.close">Đóng</button>
 		</div>
-		<h3 id="reader-title" class="reader-heading" data-reader-title></h3>
-		<p class="reader-desc" data-reader-desc></p>
-		<div class="reader-media" data-reader-media></div>
-		<div class="reader-body" data-reader-body></div>
+		<div class="vnoj-panel-body vnoj-reader-body-wrap">
+			<div class="vnoj-feed-meta">
+				<span class="handle-red">Awinphz</span>
+				<span>·</span>
+				<span class="mono" data-reader-date></span>
+			</div>
+			<p class="vnoj-reader-desc" data-reader-desc></p>
+			<div class="vnoj-feed-tags" data-reader-tags></div>
+			<div class="vnoj-reader-media" data-reader-media></div>
+			<div class="vnoj-reader-text" data-reader-body></div>
+		</div>
 	</div>
 </dialog>
 
 <script>
 	import { screenText, validateMediaFile, validateMediaUrl } from '../scripts/contentFilter';
+	import { generateHashtags } from '../scripts/hashtags';
 	import { applyLang, getCurrentLang, t } from '../scripts/i18n';
 	import { getOwnerState, setOwnerState, verifyOwnerPasscode } from '../scripts/ownerGate';
 
@@ -185,10 +184,10 @@ const { hasStaticPosts, limit } = Astro.props;
 		body: string;
 		pubDate: string;
 		media: MediaItem[];
+		tags?: string[];
 	}
 
 	const POSTS_KEY = 'awinphz-local-posts';
-
 	let cleanupStudio: (() => void) | null = null;
 
 	function setupPostStudio() {
@@ -199,7 +198,6 @@ const { hasStaticPosts, limit } = Astro.props;
 		const toolbar = studio.querySelector<HTMLElement>('[data-owner-toolbar]');
 		const listEl = studio.querySelector<HTMLElement>('[data-local-posts]');
 		const emptyEl = studio.querySelector<HTMLElement>('[data-empty-state]');
-		const emptyTextEl = studio.querySelector<HTMLElement>('[data-empty-text]');
 		const hasStatic = studio.dataset.hasStatic === 'true';
 		const maxItems = studio.dataset.limit ? Number(studio.dataset.limit) : Infinity;
 		const expectedPasscode = import.meta.env.PUBLIC_OWNER_PASSCODE || 'awinphz';
@@ -209,366 +207,388 @@ const { hasStaticPosts, limit } = Astro.props;
 		const form = document.querySelector<HTMLFormElement>('[data-composer-form]');
 		const alertBox = document.querySelector<HTMLElement>('[data-filter-alert]');
 		const previewsEl = document.querySelector<HTMLElement>('[data-media-previews]');
+		const autoTagsEl = document.querySelector<HTMLElement>('[data-auto-tags]');
 
-	let pendingMedia: MediaItem[] = [];
+		let pendingMedia: MediaItem[] = [];
 
-	function loadPosts(): LocalPost[] {
-		try {
-			const raw = localStorage.getItem(POSTS_KEY);
-			return raw ? (JSON.parse(raw) as LocalPost[]) : [];
-		} catch {
-			return [];
+		function loadPosts(): LocalPost[] {
+			try {
+				const raw = localStorage.getItem(POSTS_KEY);
+				return raw ? (JSON.parse(raw) as LocalPost[]) : [];
+			} catch {
+				return [];
+			}
 		}
-	}
 
-	function savePosts(posts: LocalPost[]) {
-		localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
-	}
-
-	function showAlert(msg: string | null) {
-		if (!alertBox) return;
-		if (!msg) {
-			alertBox.hidden = true;
-			alertBox.textContent = '';
-			return;
+		function savePosts(posts: LocalPost[]) {
+			localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
 		}
-		alertBox.hidden = false;
-		alertBox.textContent = msg;
-	}
 
-	function fileToDataUrl(file: File): Promise<string> {
-		return new Promise((resolve, reject) => {
-			const r = new FileReader();
-			r.onload = () => resolve(String(r.result));
-			r.onerror = () => reject(new Error('Read failed'));
-			r.readAsDataURL(file);
+		function showAlert(msg: string | null) {
+			if (!alertBox) return;
+			if (!msg) {
+				alertBox.hidden = true;
+				alertBox.textContent = '';
+				return;
+			}
+			alertBox.hidden = false;
+			alertBox.textContent = msg;
+		}
+
+		function fileToDataUrl(file: File): Promise<string> {
+			return new Promise((resolve, reject) => {
+				const r = new FileReader();
+				r.onload = () => resolve(String(r.result));
+				r.onerror = () => reject(new Error('Read failed'));
+				r.readAsDataURL(file);
+			});
+		}
+
+		function renderPreviews() {
+			if (!previewsEl) return;
+			previewsEl.replaceChildren();
+			pendingMedia.forEach((item, idx) => {
+				const chip = document.createElement('span');
+				chip.className = 'vnoj-tag preview-chip';
+				chip.textContent = `[${item.kind.toUpperCase()}] ${item.name} `;
+
+				const rm = document.createElement('button');
+				rm.type = 'button';
+				rm.className = 'preview-rm';
+				rm.textContent = '×';
+				rm.addEventListener('click', () => {
+					pendingMedia.splice(idx, 1);
+					renderPreviews();
+				});
+
+				chip.appendChild(rm);
+				previewsEl.appendChild(chip);
+			});
+		}
+
+		function renderMediaElements(container: HTMLElement, media: MediaItem[]) {
+			container.replaceChildren();
+			for (const m of media) {
+				if (m.kind === 'image') {
+					const img = document.createElement('img');
+					img.src = m.src;
+					img.alt = m.name;
+					img.className = 'reader-media-img';
+					container.appendChild(img);
+				} else if (m.kind === 'video') {
+					const vid = document.createElement('video');
+					vid.src = m.src;
+					vid.controls = true;
+					vid.className = 'reader-media-video';
+					container.appendChild(vid);
+				} else {
+					const aud = document.createElement('audio');
+					aud.src = m.src;
+					aud.controls = true;
+					aud.className = 'reader-media-audio';
+					container.appendChild(aud);
+				}
+			}
+		}
+
+		function renderTagChips(container: HTMLElement, tags: string[]) {
+			container.replaceChildren();
+			for (const tagText of tags) {
+				const tag = document.createElement('span');
+				tag.className = 'vnoj-tag vnoj-hashtag';
+				tag.textContent = tagText;
+				container.appendChild(tag);
+			}
+		}
+
+		function updateAutoTagsPreview() {
+			if (!form || !autoTagsEl) return;
+			const data = new FormData(form);
+			const tags = generateHashtags(
+				String(data.get('title') ?? ''),
+				String(data.get('description') ?? ''),
+				String(data.get('body') ?? ''),
+			);
+			renderTagChips(autoTagsEl, tags);
+		}
+
+		function openReader(post: LocalPost) {
+			if (!reader) return;
+			const titleEl = reader.querySelector<HTMLElement>('[data-reader-title]');
+			const descEl = reader.querySelector<HTMLElement>('[data-reader-desc]');
+			const tagsEl = reader.querySelector<HTMLElement>('[data-reader-tags]');
+			const dateEl = reader.querySelector<HTMLElement>('[data-reader-date]');
+			const mediaEl = reader.querySelector<HTMLElement>('[data-reader-media]');
+			const bodyEl = reader.querySelector<HTMLElement>('[data-reader-body]');
+
+			const tags = post.tags?.length ? post.tags : generateHashtags(post.title, post.description, post.body);
+
+			if (titleEl) titleEl.textContent = post.title;
+			if (descEl) descEl.textContent = post.description;
+			if (tagsEl) renderTagChips(tagsEl, tags);
+			if (dateEl) dateEl.textContent = new Date(post.pubDate).toLocaleDateString();
+			if (mediaEl) renderMediaElements(mediaEl, post.media);
+			if (bodyEl) bodyEl.textContent = post.body;
+			reader.showModal();
+		}
+
+		function renderPosts() {
+			if (!listEl || !emptyEl) return;
+			const isOwner = getOwnerState();
+			if (toolbar) toolbar.hidden = !isOwner;
+
+			const posts = isOwner ? loadPosts() : [];
+			listEl.replaceChildren();
+
+			const visible = posts.slice(0, maxItems);
+			emptyEl.hidden = hasStatic || visible.length > 0;
+
+			visible.forEach((post, idx) => {
+				const row = document.createElement('article');
+				row.className = 'vnoj-feed-item';
+
+				const vote = document.createElement('div');
+				vote.className = 'vnoj-vote-col';
+				vote.innerHTML = `<span>▲</span><strong>${idx + 1}</strong><span>▼</span>`;
+
+				const body = document.createElement('div');
+				body.className = 'vnoj-feed-body';
+
+				const head = document.createElement('div');
+				head.className = 'vnoj-feed-head';
+
+				const titleBtn = document.createElement('button');
+				titleBtn.type = 'button';
+				titleBtn.className = 'vnoj-feed-title-btn';
+				titleBtn.textContent = post.title;
+				titleBtn.addEventListener('click', () => openReader(post));
+
+				const delBtn = document.createElement('button');
+				delBtn.type = 'button';
+				delBtn.className = 'vnoj-btn';
+				delBtn.dataset.i18n = 'studio.delete';
+				delBtn.textContent = t('studio.delete');
+				delBtn.addEventListener('click', () => {
+					savePosts(loadPosts().filter((p) => p.id !== post.id));
+					renderPosts();
+				});
+
+				head.append(titleBtn, delBtn);
+
+				const meta = document.createElement('div');
+				meta.className = 'vnoj-feed-meta';
+				const handle = document.createElement('span');
+				handle.className = 'handle-red';
+				handle.textContent = '★ Awinphz';
+				const date = document.createElement('span');
+				date.textContent = ` ${t('feed.postedBy')} ${new Date(post.pubDate).toLocaleDateString()}`;
+				meta.append(handle, date);
+
+				const desc = document.createElement('p');
+				desc.className = 'vnoj-feed-desc';
+				desc.textContent = post.description || post.body.slice(0, 140);
+
+				body.append(head, meta, desc);
+				const autoTags = post.tags?.length ? post.tags : generateHashtags(post.title, post.description, post.body);
+				const tags = document.createElement('div');
+				tags.className = 'vnoj-feed-tags';
+				renderTagChips(tags, autoTags);
+				post.media.forEach((m) => {
+					const tag = document.createElement('span');
+					tag.className = 'vnoj-tag';
+					tag.textContent = m.kind.toUpperCase();
+					tags.appendChild(tag);
+				});
+				body.appendChild(tags);
+
+				const readLink = document.createElement('button');
+				readLink.type = 'button';
+				readLink.className = 'vnoj-feed-read';
+				readLink.dataset.i18n = 'studio.read';
+				readLink.textContent = t('studio.read');
+				readLink.addEventListener('click', () => openReader(post));
+				body.appendChild(readLink);
+
+				row.append(vote, body);
+				listEl.appendChild(row);
+			});
+
+			applyLang(getCurrentLang());
+		}
+
+		document.querySelectorAll<HTMLButtonElement>('[data-open-composer]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				showAlert(null);
+				updateAutoTagsPreview();
+				composer?.showModal();
+			});
 		});
-	}
 
-	function renderPreviews() {
-		if (!previewsEl) return;
-		previewsEl.replaceChildren();
-		pendingMedia.forEach((item, idx) => {
-			const row = document.createElement('div');
-			row.className = 'preview-chip mono';
+		form?.addEventListener('input', updateAutoTagsPreview);
 
-			const label = document.createElement('span');
-			label.textContent = `[${item.kind.toUpperCase()}] ${item.name}`;
+		document.querySelector('[data-close-composer]')?.addEventListener('click', () => composer?.close());
+		document.querySelector('[data-close-reader]')?.addEventListener('click', () => reader?.close());
 
-			const rm = document.createElement('button');
-			rm.type = 'button';
-			rm.className = 'preview-remove mono';
-			rm.textContent = '×';
-			rm.addEventListener('click', () => {
-				pendingMedia.splice(idx, 1);
+		document.querySelectorAll<HTMLInputElement>('[data-pick-media]').forEach((input) => {
+			input.addEventListener('change', async () => {
+				const kind = input.dataset.pickMedia as MediaKind;
+				const files = Array.from(input.files ?? []);
+				showAlert(null);
+				for (const file of files) {
+					const verdict = await validateMediaFile(file, kind);
+					if (!verdict.ok) {
+						showAlert(t(verdict.reasonKey ?? 'filter.nsfw'));
+						continue;
+					}
+					const src = await fileToDataUrl(file);
+					pendingMedia.push({ kind, src, name: file.name });
+				}
+				input.value = '';
 				renderPreviews();
 			});
-
-			row.append(label, rm);
-			previewsEl.appendChild(row);
 		});
-	}
 
-	function renderMediaElements(container: HTMLElement, media: MediaItem[]) {
-		container.replaceChildren();
-		for (const m of media) {
-			if (m.kind === 'image') {
-				const img = document.createElement('img');
-				img.src = m.src;
-				img.alt = m.name;
-				img.className = 'reader-img';
-				container.appendChild(img);
-			} else if (m.kind === 'video') {
-				const vid = document.createElement('video');
-				vid.src = m.src;
-				vid.controls = true;
-				vid.className = 'reader-video';
-				container.appendChild(vid);
-			} else {
-				const wrap = document.createElement('div');
-				wrap.className = 'reader-audio-wrap';
-				const cap = document.createElement('div');
-				cap.className = 'mono reader-audio-name';
-				cap.textContent = `♪ ${m.name}`;
-				const aud = document.createElement('audio');
-				aud.src = m.src;
-				aud.controls = true;
-				aud.className = 'reader-audio';
-				wrap.append(cap, aud);
-				container.appendChild(wrap);
+		document.querySelector('[data-add-url]')?.addEventListener('click', () => {
+			const urlInput = document.querySelector<HTMLInputElement>('[data-url-input]');
+			const kindSelect = document.querySelector<HTMLSelectElement>('[data-url-kind]');
+			if (!urlInput || !kindSelect) return;
+
+			const url = urlInput.value.trim();
+			if (!url) return;
+
+			const verdict = validateMediaUrl(url);
+			if (!verdict.ok) {
+				showAlert(t(verdict.reasonKey ?? 'filter.badUrl'));
+				return;
 			}
-		}
-	}
-
-	function openReader(post: LocalPost) {
-		if (!reader) return;
-		const titleEl = reader.querySelector<HTMLElement>('[data-reader-title]');
-		const descEl = reader.querySelector<HTMLElement>('[data-reader-desc]');
-		const dateEl = reader.querySelector<HTMLElement>('[data-reader-date]');
-		const mediaEl = reader.querySelector<HTMLElement>('[data-reader-media]');
-		const bodyEl = reader.querySelector<HTMLElement>('[data-reader-body]');
-
-		if (titleEl) titleEl.textContent = post.title;
-		if (descEl) descEl.textContent = post.description;
-		if (dateEl) dateEl.textContent = new Date(post.pubDate).toLocaleDateString();
-		if (mediaEl) renderMediaElements(mediaEl, post.media);
-		if (bodyEl) bodyEl.textContent = post.body;
-
-		reader.showModal();
-	}
-
-	function renderPosts() {
-		if (!listEl || !emptyEl) return;
-		const isOwner = getOwnerState();
-		if (toolbar) toolbar.hidden = !isOwner;
-		if (emptyTextEl) emptyTextEl.dataset.i18n = isOwner ? 'studio.emptyOwner' : 'studio.empty';
-
-		const posts = isOwner ? loadPosts() : [];
-		listEl.replaceChildren();
-
-		const visible = posts.slice(0, maxItems);
-		emptyEl.hidden = hasStatic || visible.length > 0;
-
-		visible.forEach((post, idx) => {
-			const card = document.createElement('article');
-			card.className = 'card-surface card-glow post-card';
-
-			const meta = document.createElement('div');
-			meta.className = 'post-meta';
-
-			const idxEl = document.createElement('span');
-			idxEl.className = 'mono post-index';
-			idxEl.textContent = `POST_${String(idx + 1).padStart(2, '0')}`;
-
-			const rightMeta = document.createElement('div');
-			rightMeta.className = 'post-meta-actions';
-
-			const delBtn = document.createElement('button');
-			delBtn.type = 'button';
-			delBtn.className = 'post-delete mono';
-			delBtn.dataset.i18n = 'studio.delete';
-			delBtn.textContent = t('studio.delete');
-			delBtn.addEventListener('click', (e) => {
-				e.stopPropagation();
-				savePosts(loadPosts().filter((p) => p.id !== post.id));
-				renderPosts();
+			showAlert(null);
+			pendingMedia.push({
+				kind: kindSelect.value as MediaKind,
+				src: url,
+				name: url.split('/').pop() || 'external-media',
 			});
-
-			rightMeta.appendChild(delBtn);
-			meta.append(idxEl, rightMeta);
-
-			const title = document.createElement('h3');
-			title.className = 'post-title';
-			title.textContent = post.title;
-
-			const desc = document.createElement('p');
-			desc.className = 'post-desc';
-			desc.textContent = post.description || post.body.slice(0, 120);
-
-			card.append(meta, title, desc);
-
-			if (post.media.length > 0) {
-				const badges = document.createElement('div');
-				badges.className = 'media-tags mono';
-				badges.textContent = post.media.map((m) => `[${m.kind.toUpperCase()}]`).join(' ');
-				card.appendChild(badges);
-			}
-
-			const footer = document.createElement('div');
-			footer.className = 'post-footer';
-
-			const dateEl = document.createElement('span');
-			dateEl.className = 'mono post-date';
-			dateEl.textContent = new Date(post.pubDate).toLocaleDateString();
-
-			const readBtn = document.createElement('button');
-			readBtn.type = 'button';
-			readBtn.className = 'mono post-read-btn';
-			readBtn.dataset.i18n = 'journal.read';
-			readBtn.textContent = t('journal.read');
-			readBtn.addEventListener('click', () => openReader(post));
-
-			footer.append(dateEl, readBtn);
-			card.appendChild(footer);
-			listEl.appendChild(card);
-		});
-
-		applyLang(getCurrentLang());
-	}
-
-	document.querySelectorAll<HTMLButtonElement>('[data-open-composer]').forEach((btn) => {
-		btn.addEventListener('click', () => {
-			showAlert(null);
-			composer?.showModal();
-		});
-	});
-
-	document.querySelector('[data-close-composer]')?.addEventListener('click', () => composer?.close());
-	document.querySelector('[data-close-reader]')?.addEventListener('click', () => reader?.close());
-
-	document.querySelectorAll<HTMLInputElement>('[data-pick-media]').forEach((input) => {
-		input.addEventListener('change', async () => {
-			const kind = input.dataset.pickMedia as MediaKind;
-			const files = Array.from(input.files ?? []);
-			showAlert(null);
-
-			for (const file of files) {
-				const verdict = await validateMediaFile(file, kind);
-				if (!verdict.ok) {
-					showAlert(t(verdict.reasonKey ?? 'filter.nsfw'));
-					continue;
-				}
-				const src = await fileToDataUrl(file);
-				pendingMedia.push({ kind, src, name: file.name });
-			}
-			input.value = '';
+			urlInput.value = '';
 			renderPreviews();
 		});
-	});
 
-	document.querySelector('[data-add-url]')?.addEventListener('click', () => {
-		const urlInput = document.querySelector<HTMLInputElement>('[data-url-input]');
-		const kindSelect = document.querySelector<HTMLSelectElement>('[data-url-kind]');
-		if (!urlInput || !kindSelect) return;
+		document.querySelector('[data-download-md]')?.addEventListener('click', () => {
+			if (!form) return;
+			const data = new FormData(form);
+			const title = String(data.get('title') ?? '').trim() || 'untitled-note';
+			const desc = String(data.get('description') ?? '').trim();
+			const body = String(data.get('body') ?? '').trim();
 
-		const url = urlInput.value.trim();
-		if (!url) return;
+			const textVerdict = screenText(`${title}\n${desc}\n${body}`);
+			if (!textVerdict.ok) {
+				showAlert(t(textVerdict.reasonKey ?? 'filter.nsfw'));
+				return;
+			}
 
-		const verdict = validateMediaUrl(url);
-		if (!verdict.ok) {
-			showAlert(t(verdict.reasonKey ?? 'filter.badUrl'));
-			return;
-		}
-		showAlert(null);
-		pendingMedia.push({
-			kind: kindSelect.value as MediaKind,
-			src: url,
-			name: url.split('/').pop() || 'external-media',
+			const date = new Date().toISOString().slice(0, 10);
+			const mediaMd = pendingMedia
+				.map((m) =>
+					m.kind === 'image'
+						? `![${m.name}](${m.src})`
+						: m.kind === 'video'
+							? `<video controls src="${m.src}"></video>`
+							: `<audio controls src="${m.src}"></audio>`,
+				)
+				.join('\n\n');
+			const md = `---\ntitle: '${title.replace(/'/g, "''")}'\ndescription: '${desc.replace(/'/g, "''")}'\npubDate: '${date}'\n---\n\n${body}\n\n${mediaMd}\n`;
+
+			const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'post';
+			const blob = new Blob([md], { type: 'text/markdown' });
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = `${slug}.md`;
+			a.click();
+			URL.revokeObjectURL(a.href);
 		});
-		urlInput.value = '';
-		renderPreviews();
-	});
 
-	function buildMarkdown(title: string, description: string, body: string, media: MediaItem[]) {
-		const date = new Date().toISOString().slice(0, 10);
-		const mediaMd = media
-			.map((m) =>
-				m.kind === 'image'
-					? `![${m.name}](${m.src})`
-					: m.kind === 'video'
-						? `<video controls src="${m.src}"></video>`
-						: `<audio controls src="${m.src}"></audio>`,
-			)
-			.join('\n\n');
-		return `---\ntitle: '${title.replace(/'/g, "''")}'\ndescription: '${description.replace(/'/g, "''")}'\npubDate: '${date}'\n---\n\n${body}\n\n${mediaMd}\n`;
-	}
+		form?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const data = new FormData(form);
+			const title = String(data.get('title') ?? '').trim();
+			const description = String(data.get('description') ?? '').trim();
+			const body = String(data.get('body') ?? '').trim();
 
-	document.querySelector('[data-download-md]')?.addEventListener('click', () => {
-		if (!form) return;
-		const data = new FormData(form);
-		const title = String(data.get('title') ?? '').trim() || 'untitled-note';
-		const desc = String(data.get('description') ?? '').trim();
-		const body = String(data.get('body') ?? '').trim();
+			if (!title) {
+				showAlert(t('studio.missingTitle'));
+				return;
+			}
 
-		const textVerdict = screenText(`${title}\n${desc}\n${body}`);
-		if (!textVerdict.ok) {
-			showAlert(t(textVerdict.reasonKey ?? 'filter.nsfw'));
-			return;
+			const textVerdict = screenText(`${title}\n${description}\n${body}`);
+			if (!textVerdict.ok) {
+				showAlert(t(textVerdict.reasonKey ?? 'filter.nsfw'));
+				return;
+			}
+
+			const nextPost: LocalPost = {
+				id: `post_${Date.now()}`,
+				title,
+				description,
+				body,
+				pubDate: new Date().toISOString(),
+				media: pendingMedia,
+				tags: generateHashtags(title, description, body),
+			};
+
+			try {
+				savePosts([nextPost, ...loadPosts()]);
+			} catch {
+				showAlert(t('studio.quotaErr'));
+				return;
+			}
+
+			form.reset();
+			pendingMedia = [];
+			renderPreviews();
+			updateAutoTagsPreview();
+			showAlert(null);
+			composer?.close();
+			renderPosts();
+		});
+
+		function promptOwnerUnlock() {
+			if (getOwnerState()) {
+				renderPosts();
+				return;
+			}
+			const entered = window.prompt(t('studio.ownerPrompt'));
+			if (entered === null) return;
+			if (verifyOwnerPasscode(entered, expectedPasscode)) {
+				setOwnerState(true);
+				renderPosts();
+			} else {
+				window.alert(t('studio.wrongPass'));
+			}
 		}
 
-		const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'post';
-		const blob = new Blob([buildMarkdown(title, desc, body, pendingMedia)], { type: 'text/markdown' });
-		const a = document.createElement('a');
-		a.href = URL.createObjectURL(blob);
-		a.download = `${slug}.md`;
-		a.click();
-		URL.revokeObjectURL(a.href);
-	});
-
-	form?.addEventListener('submit', (e) => {
-		e.preventDefault();
-		const data = new FormData(form);
-		const title = String(data.get('title') ?? '').trim();
-		const description = String(data.get('description') ?? '').trim();
-		const body = String(data.get('body') ?? '').trim();
-
-		if (!title) {
-			showAlert(t('studio.missingTitle'));
-			return;
-		}
-
-		const textVerdict = screenText(`${title}\n${description}\n${body}`);
-		if (!textVerdict.ok) {
-			showAlert(t(textVerdict.reasonKey ?? 'filter.nsfw'));
-			return;
-		}
-
-		const nextPost: LocalPost = {
-			id: `post_${Date.now()}`,
-			title,
-			description,
-			body,
-			pubDate: new Date().toISOString(),
-			media: pendingMedia,
+		const onKeyUnlock = (e: KeyboardEvent) => {
+			if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'o') {
+				e.preventDefault();
+				promptOwnerUnlock();
+			}
 		};
 
-		try {
-			const existing = loadPosts();
-			savePosts([nextPost, ...existing]);
-		} catch {
-			showAlert(t('studio.quotaErr'));
-			return;
-		}
-
-		form.reset();
-		pendingMedia = [];
-		renderPreviews();
-		showAlert(null);
-		composer?.close();
-		renderPosts();
-	});
-
-	function promptOwnerUnlock() {
-		if (getOwnerState()) {
+		document.querySelector('[data-owner-lock]')?.addEventListener('click', () => {
+			setOwnerState(false);
 			renderPosts();
-			return;
-		}
-		const entered = window.prompt(t('studio.ownerPrompt'));
-		if (entered === null) return;
-		if (verifyOwnerPasscode(entered, expectedPasscode)) {
-			setOwnerState(true);
-			renderPosts();
-		} else {
-			window.alert(t('studio.wrongPass'));
-		}
-	}
-
-	const onKeyUnlock = (e: KeyboardEvent) => {
-		if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'o') {
-			e.preventDefault();
-			promptOwnerUnlock();
-		}
-	};
-
-	document.querySelector('[data-owner-lock]')?.addEventListener('click', () => {
-		setOwnerState(false);
-		renderPosts();
-	});
-
-	document.querySelectorAll<HTMLButtonElement>('[data-owner-unlock]').forEach((btn) => {
-		btn.addEventListener('click', promptOwnerUnlock);
-	});
-
-	document.addEventListener('keydown', onKeyUnlock);
-
-	renderPosts();
-
-	cleanupStudio = () => {
-		document.removeEventListener('keydown', onKeyUnlock);
-		document.querySelectorAll<HTMLButtonElement>('[data-owner-unlock]').forEach((btn) => {
-			btn.removeEventListener('click', promptOwnerUnlock);
 		});
-	};
+
+		document.querySelectorAll<HTMLButtonElement>('[data-owner-unlock]').forEach((btn) => {
+			btn.addEventListener('click', promptOwnerUnlock);
+		});
+		document.addEventListener('keydown', onKeyUnlock);
+
+		renderPosts();
+
+		cleanupStudio = () => {
+			document.removeEventListener('keydown', onKeyUnlock);
+			document.querySelectorAll<HTMLButtonElement>('[data-owner-unlock]').forEach((btn) => {
+				btn.removeEventListener('click', promptOwnerUnlock);
+			});
+		};
 	}
 
 	document.addEventListener('astro:page-load', setupPostStudio);
@@ -576,358 +596,270 @@ const { hasStaticPosts, limit } = Astro.props;
 </script>
 
 <style>
-	.studio-wrap {
+	.vnoj-studio {
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
+		gap: 14px;
 	}
 
-	.studio-toolbar {
+	.vnoj-studio-toolbar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: 10px;
+		padding: 10px 14px;
+		background-color: var(--panel-head-bg);
+		border: 1px solid var(--panel-border);
+		border-radius: 3px;
 		flex-wrap: wrap;
 	}
 
-	.studio-toolbar[hidden] {
+	.vnoj-studio-toolbar[hidden] {
 		display: none;
 	}
 
-	.toolbar-badges,
-	.toolbar-actions {
+	.vnoj-studio-actions {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		flex-wrap: wrap;
 	}
 
-	.studio-create-btn {
-		padding: 9px 14px;
-		font-size: 14px;
-		line-height: 1;
-	}
-
-	.empty-card {
-		padding: 36px 24px;
+	.vnoj-local-list {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
 		gap: 14px;
 	}
 
-	.empty-card[hidden] {
-		display: none;
-	}
-
-	.empty-text {
-		margin: 0;
-		font-size: 14px;
-		color: var(--text-muted);
-	}
-
-	.posts-grid {
+	.vnoj-feed-empty,
+	.vnoj-local-list :global(.vnoj-feed-item) {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
+		grid-template-columns: 34px minmax(0, 1fr);
+		gap: 14px;
+		padding: 14px 16px;
+		border: 1px solid var(--panel-border);
+		background-color: var(--panel-bg);
+		border-radius: 3px;
 	}
 
-	.posts-grid:empty {
+	.vnoj-feed-empty[hidden] {
 		display: none;
 	}
 
-	.studio-wrap :global(.post-card) {
-		padding: 24px;
+	.vnoj-vote-col,
+	.vnoj-local-list :global(.vnoj-vote-col) {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
-	}
-
-	.studio-wrap :global(.post-meta) {
-		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-	}
-
-	.studio-wrap :global(.post-index),
-	.studio-wrap :global(.post-date),
-	.studio-wrap :global(.media-tags) {
-		font-size: 12px;
+		gap: 2px;
 		color: var(--text-muted);
+		font-size: 11px;
+		line-height: 1.2;
+		user-select: none;
 	}
 
-	.studio-wrap :global(.post-title) {
-		font-size: 22px;
-		line-height: 1.25;
-		letter-spacing: -0.6px;
-		color: var(--text-primary);
-	}
-
-	.studio-wrap :global(.post-desc) {
-		margin: 0;
+	.vnoj-vote-col strong,
+	.vnoj-local-list :global(.vnoj-vote-col strong) {
 		font-size: 15px;
-		color: var(--text-muted);
-		flex: 1;
+		color: var(--text-bright);
 	}
 
-	.studio-wrap :global(.post-footer) {
+	.vnoj-feed-body,
+	.vnoj-local-list :global(.vnoj-feed-body) {
+		min-width: 0;
+	}
+
+	.vnoj-local-list :global(.vnoj-feed-head) {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		justify-content: space-between;
-		padding-top: 14px;
-		border-top: 1px solid var(--border-subtle);
+		gap: 10px;
 	}
 
-	.studio-wrap :global(.post-read-btn),
-	.studio-wrap :global(.post-delete) {
+	.vnoj-feed-title,
+	.vnoj-local-list :global(.vnoj-feed-title-btn) {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 700;
+		color: var(--link);
 		background: transparent;
 		border: none;
 		padding: 0;
-		font-size: 12px;
-		color: var(--text-muted);
+		text-align: left;
 		cursor: pointer;
 	}
 
-	.studio-wrap :global(.post-read-btn:hover) {
-		color: #52a8ff;
+	.vnoj-local-list :global(.vnoj-feed-title-btn:hover) {
+		color: var(--link-hover);
+		text-decoration: underline;
 	}
 
-	.studio-wrap :global(.post-delete:hover) {
+	.vnoj-feed-meta,
+	.vnoj-local-list :global(.vnoj-feed-meta) {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-wrap: wrap;
+		margin-top: 2px;
+		margin-bottom: 10px;
+		font-size: 12.5px;
+		color: var(--text-muted);
+	}
+
+	.vnoj-feed-desc,
+	.vnoj-local-list :global(.vnoj-feed-desc) {
+		margin: 0;
+		font-size: 13.5px;
 		color: var(--text-primary);
+		line-height: 1.6;
 	}
 
-	.studio-dialog {
+	.vnoj-local-list :global(.vnoj-feed-tags),
+	.vnoj-reader-body-wrap .vnoj-feed-tags {
+		display: flex;
+		gap: 6px;
+		flex-wrap: wrap;
+		margin-top: 8px;
+	}
+
+	.vnoj-local-list :global(.vnoj-hashtag),
+	.vnoj-preview-list :global(.vnoj-hashtag),
+	.vnoj-reader-body-wrap :global(.vnoj-hashtag) {
+		color: var(--link);
+	}
+
+	.vnoj-local-list :global(.vnoj-feed-read) {
+		margin-top: 8px;
 		background: transparent;
 		border: none;
-		padding: 16px;
-		max-width: 680px;
-		width: calc(100% - 24px);
-		color: var(--text-primary);
-	}
-
-	.studio-dialog::backdrop {
-		background: var(--dialog-backdrop);
-		backdrop-filter: blur(8px);
-	}
-
-	.dialog-panel {
-		padding: 24px;
-		background-color: var(--surface);
-		border: 1px solid var(--border-ring);
-		display: flex;
-		flex-direction: column;
-		gap: 18px;
-	}
-
-	.dialog-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding-bottom: 14px;
-		border-bottom: 1px solid var(--border-ring);
-	}
-
-	.dialog-head-left {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		flex-wrap: wrap;
-	}
-
-	.dialog-title,
-	.reader-heading {
-		font-size: 22px;
-		letter-spacing: -0.6px;
-		color: var(--text-primary);
-	}
-
-	.dialog-close {
-		background: var(--surface-inner);
-		border: 1px solid var(--border-ring);
-		border-radius: 0px;
-		padding: 6px 10px;
-		font-size: 12px;
-		color: var(--text-muted);
+		padding: 0;
+		color: var(--link);
+		font-size: 13px;
+		font-weight: 600;
 		cursor: pointer;
 	}
 
-	.composer-form {
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
+	.vnoj-local-list :global(.vnoj-feed-read:hover) {
+		text-decoration: underline;
 	}
 
-	.field {
+	.vnoj-dialog {
+		border: none;
+		padding: 0;
+		width: min(640px, calc(100% - 24px));
+		background: transparent;
+		color: var(--text-primary);
+	}
+
+	.vnoj-dialog::backdrop {
+		background: var(--dialog-backdrop);
+	}
+
+	.vnoj-form {
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.vnoj-field {
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
 	}
 
-	.field-label {
-		font-size: 11px;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--text-muted);
+	.vnoj-label {
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--text-bright);
 	}
 
-	.field-input {
+	.vnoj-input {
 		width: 100%;
-		background-color: var(--surface-inner);
-		border: 1px solid var(--border-ring);
-		border-radius: 0px;
-		padding: 10px 12px;
-		font-family: var(--font-display);
-		font-size: 14px;
+		padding: 7px 10px;
+		font-family: inherit;
+		font-size: 13.5px;
 		color: var(--text-primary);
+		background: var(--bg);
+		border: 1px solid var(--panel-border);
+		border-radius: 3px;
 	}
 
-	.field-input:focus {
-		outline: 1px solid #52a8ff;
-	}
-
-	.field-textarea {
+	.vnoj-textarea {
 		resize: vertical;
 	}
 
-	.media-buttons {
+	.vnoj-media-row,
+	.vnoj-url-row {
 		display: flex;
 		gap: 8px;
 		flex-wrap: wrap;
 	}
 
-	.media-pick {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		background-color: var(--surface-inner);
-		border: 1px solid var(--border-ring);
-		border-radius: 0px;
-		padding: 8px 12px;
-		font-size: 12px;
-		color: var(--text-secondary);
-		cursor: pointer;
-		white-space: nowrap;
+	.vnoj-url-kind {
+		width: 80px;
 	}
 
-	.media-pick:hover {
-		border-color: #52a8ff;
-		color: var(--text-primary);
-	}
-
-	.url-row {
-		display: flex;
-		gap: 8px;
-		margin-top: 4px;
-	}
-
-	.url-kind {
-		width: 78px;
-		flex-shrink: 0;
-		font-size: 12px;
-	}
-
-	.url-input {
+	.vnoj-url-input {
 		flex: 1;
+		min-width: 180px;
 	}
 
-	.media-preview-list {
+	.vnoj-preview-list {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 6px;
 	}
 
-	.media-preview-list :global(.preview-chip) {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		background: var(--chip-bg);
-		border-radius: 100px;
-		padding: 4px 10px;
-		font-size: 12px;
-		color: var(--text-secondary);
-	}
-
-	.media-preview-list :global(.preview-remove) {
+	.vnoj-preview-list :global(.preview-rm) {
 		background: transparent;
 		border: none;
 		color: var(--text-muted);
 		cursor: pointer;
-		padding: 0;
-		font-size: 14px;
-		line-height: 1;
+		font-weight: 700;
+		margin-left: 4px;
 	}
 
-	.filter-alert {
-		padding: 10px 12px;
-		background: var(--chip-bg);
-		border-left: 2px solid var(--accent-fail);
-		font-size: 12px;
-		color: var(--text-primary);
+	.vnoj-alert {
+		padding: 8px 10px;
+		border: 1px solid var(--accent-red);
+		background-color: var(--row-alt);
+		color: var(--text-bright);
+		font-size: 12.5px;
+		border-radius: 3px;
 	}
 
-	.dialog-actions {
+	.vnoj-form-actions {
 		display: flex;
-		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
-		padding-top: 8px;
+		gap: 8px;
+		padding-top: 6px;
 	}
 
-	.publish-btn {
-		padding: 10px 16px;
-		font-size: 14px;
-	}
-
-	.reader-desc {
-		margin: 0;
-		color: var(--text-muted);
-		font-size: 15px;
-	}
-
-	.reader-media {
+	.vnoj-reader-body-wrap {
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
 	}
 
-	.reader-media :global(.reader-img),
-	.reader-media :global(.reader-video) {
+	.vnoj-reader-desc {
+		margin: 0;
+		color: var(--text-muted);
+	}
+
+	.vnoj-reader-text {
+		white-space: pre-wrap;
+		line-height: 1.7;
+	}
+
+	.vnoj-reader-media :global(.reader-media-img),
+	.vnoj-reader-media :global(.reader-media-video) {
 		width: 100%;
 		max-height: 360px;
 		object-fit: contain;
-		border: 1px solid var(--border-ring);
-		background: var(--surface-inner);
+		border: 1px solid var(--panel-border);
 	}
 
-	.reader-media :global(.reader-audio-wrap) {
-		padding: 12px;
-		border: 1px solid var(--border-ring);
-		background: var(--surface-inner);
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-
-	.reader-media :global(.reader-audio) {
+	.vnoj-reader-media :global(.reader-media-audio) {
 		width: 100%;
-	}
-
-	.reader-body {
-		white-space: pre-wrap;
-		font-size: 15px;
-		line-height: 1.7;
-		color: var(--text-secondary);
-	}
-
-	@media (max-width: 768px) {
-		.posts-grid {
-			grid-template-columns: 1fr;
-		}
-
-		.url-row {
-			flex-wrap: wrap;
-		}
 	}
 </style>

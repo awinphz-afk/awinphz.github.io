@@ -16,15 +16,15 @@ export function getCurrentTheme(): Theme {
 
 export function applyTheme(theme: Theme): void {
 	document.documentElement.dataset.theme = theme;
-	document.querySelectorAll<HTMLElement>('[data-theme-option]').forEach((el) => {
-		el.classList.toggle('is-active', el.dataset.themeOption === theme);
+	document.querySelectorAll<HTMLElement>('[data-theme-icon="sun"]').forEach((el) => {
+		el.style.display = theme === 'dark' ? 'inline-flex' : 'none';
+	});
+	document.querySelectorAll<HTMLElement>('[data-theme-icon="moon"]').forEach((el) => {
+		el.style.display = theme === 'light' ? 'inline-flex' : 'none';
 	});
 	document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
 		btn.setAttribute('aria-pressed', String(theme === 'light'));
-		btn.setAttribute(
-			'aria-label',
-			theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
-		);
+		btn.title = theme === 'dark' ? 'Chuyển giao diện sáng / Switch to light' : 'Chuyển giao diện tối / Switch to dark';
 	});
 }
 

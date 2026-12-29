@@ -4,92 +4,71 @@ import { SITE_TITLE } from '../consts';
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-	<div class="container footer-inner">
-		<div class="footer-left">
-			<span class="mono footer-copy">&copy; {year} {SITE_TITLE}</span>
-			<span class="mono footer-divider">/</span>
-			<span class="mono footer-note" data-i18n="footer.note">STUDENT CS NOTEBOOK · ROAD TO VNU-HCM</span>
+<footer class="vnoj-footer">
+	<div class="vnoj-container vnoj-footer-inner">
+		<div class="footer-left vnoj-footer-left">
+			<span>&copy; {year} <strong>{SITE_TITLE}</strong></span>
 		</div>
 
-		<div class="footer-links">
-			<a href="/blog" class="mono footer-link" data-i18n="footer.archive">ARCHIVE</a>
-			<button
-				type="button"
-				class="footer-owner-btn"
-				data-owner-unlock
-				aria-label="Owner mode"
-				title="Owner mode (Ctrl+Shift+O)"
-			>
-				<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-					<rect x="3" y="7" width="10" height="7" stroke="currentColor" stroke-width="1.3" />
-					<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.3" />
-				</svg>
-			</button>
-		</div>
+		<button
+			type="button"
+			class="vnoj-owner-btn"
+			data-owner-unlock
+			aria-label="Owner mode"
+			title="Owner mode (Ctrl+Shift+O)"
+		>
+			<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+				<rect x="3" y="7" width="10" height="7" stroke="currentColor" stroke-width="1.3" />
+				<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.3" />
+			</svg>
+		</button>
 	</div>
 </footer>
 
 <style>
-	.site-footer {
-		border-top: 1px solid var(--border-ring);
-		background-color: var(--bg);
-		padding-block: 40px;
+	.vnoj-footer {
+		border-top: 1px solid var(--panel-border);
+		background-color: var(--panel-bg);
+		padding-block: 18px;
+		margin-top: 40px;
 	}
 
-	.footer-inner {
+	.vnoj-footer-inner {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 20px;
+		gap: 16px;
 		flex-wrap: wrap;
 	}
 
-	.footer-left {
+	.vnoj-footer-left {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 8px;
 		flex-wrap: wrap;
-	}
-
-	.footer-copy,
-	.footer-divider,
-	.footer-note {
-		font-size: 12px;
+		font-size: 12.5px;
 		color: var(--text-muted);
 	}
 
-	.footer-links {
-		display: flex;
-		align-items: center;
-		gap: 24px;
+	.vnoj-footer-note {
+		font-size: 11.5px;
 	}
 
-	.footer-link {
-		font-size: 12px;
-		color: var(--text-muted);
-		transition: color 0.15s ease;
-	}
-
-	.footer-link:hover {
-		color: var(--accent-blue);
-	}
-
-	.footer-owner-btn {
+	.vnoj-owner-btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		background: transparent;
 		border: none;
-		padding: 2px;
+		padding: 4px;
 		color: var(--text-muted);
-		opacity: 0.35;
+		opacity: 0.3;
 		cursor: pointer;
 		transition: opacity 0.15s ease, color 0.15s ease;
 	}
 
-	.footer-owner-btn:hover {
+	.vnoj-owner-btn:hover {
 		opacity: 1;
-		color: var(--accent-blue);
+		color: var(--link);
 	}
 </style>
