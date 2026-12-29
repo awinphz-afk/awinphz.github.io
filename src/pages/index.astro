@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
@@ -16,7 +18,13 @@ interface ResourceItem {
 	image?: string;
 }
 
-const posts = (await getAllPosts()).slice(0, 6);
+const rawPosts = (await getAllPosts()).slice(0, 6);
+const posts = await Promise.all(
+	rawPosts.map(async (post) => ({
+		...post,
+		Content: post.kind === 'md' && post.mdEntry ? (await render(post.mdEntry)).Content : null,
+	})),
+);
 
 const resources = (staticResources as ResourceItem[]) ?? [];
 const platforms = PLATFORMS;
@@ -139,15 +147,33 @@ const topics = TOPICS;
 															<span data-i18n="feed.postedBy">đăng lúc</span>
 															<FormattedDate date={post.pubDate} />
 														</div>
-														{post.description && <p class="vnoj-feed-desc">{post.description}</p>}
+														{
+															post.mdEntry?.data.heroImage ? (
+																<div class="vnoj-feed-cover">
+																	<Image width={960} height={480} src={post.mdEntry.data.heroImage} alt={post.title} />
+																</div>
+															) : (
+																post.coverImageUrl && (
+																	<div class="vnoj-feed-cover">
+																		<img src={post.coverImageUrl} alt={post.title} loading="lazy" />
+																	</div>
+																)
+															)
+														}
+														<div class="vnoj-prose vnoj-feed-full">
+															{
+																post.kind === 'txt' ? (
+																	<div set:html={post.txtHtml} />
+																) : (
+																	post.Content && <post.Content />
+																)
+															}
+														</div>
 														<div class="vnoj-static-tags">
 															{post.tags.map((tag) => (
 																<span class="vnoj-tag vnoj-hashtag">{tag}</span>
 															))}
 														</div>
-														<a href={withBase(`/blog/${post.id}/`)} class="vnoj-read-link" data-i18n="feed.readMore">
-															Đọc bài viết →
-														</a>
 													</div>
 												</article>
 											))}
@@ -509,11 +535,29 @@ const topics = TOPICS;
 		line-height: 1.6;
 	}
 
+	.vnoj-feed-full {
+		font-size: 14px;
+		line-height: 1.65;
+		margin-top: 6px;
+	}
+
+	.vnoj-feed-cover {
+		margin: 8px 0 10px;
+	}
+
+	.vnoj-feed-cover img {
+		max-width: 100%;
+		height: auto;
+		border: 1px solid var(--panel-border);
+		border-radius: 3px;
+		display: block;
+	}
+
 	.vnoj-static-tags {
 		display: flex;
 		gap: 6px;
 		flex-wrap: wrap;
-		margin-bottom: 8px;
+		margin-top: 10px;
 	}
 
 	.vnoj-hashtag {
