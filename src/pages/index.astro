@@ -241,69 +241,68 @@ const topics = TOPICS;
 
 							<!-- Tab 4: Topics -->
 							<div class="vnoj-tab-panel" data-tab-panel="topics" hidden>
-								<section class="vnoj-panel">
-									<div class="vnoj-panel-head">
-										<span data-i18n="side.topicsTitle">Chủ đề</span>
-										<span class="vnoj-panel-head-icon" aria-hidden="true">
-											<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-												<path d="M8 1.5 10 5.5l4.4.6-3.2 3.1.8 4.4L8 11.5 4 13.6l.8-4.4L1.6 6.1 6 5.5 8 1.5Z" />
-											</svg>
-										</span>
-									</div>
-									<table class="vnoj-table vnoj-side-table">
-										<tbody>
+								<div class="vnoj-topics-grid">
+									<section class="vnoj-panel">
+										<div class="vnoj-panel-head">
+											<span data-i18n="side.topicsTitle">Chủ đề</span>
+											<span class="vnoj-panel-head-icon" aria-hidden="true">
+												<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+													<path d="M8 1.5 10 5.5l4.4.6-3.2 3.1.8 4.4L8 11.5 4 13.6l.8-4.4L1.6 6.1 6 5.5 8 1.5Z" />
+												</svg>
+											</span>
+										</div>
+										<table class="vnoj-table vnoj-side-table">
+											<tbody>
+												{
+													topics.map((item) => (
+														<tr>
+															<td class="col-rank mono">{item.rank}</td>
+															<td>
+																{item.href ? (
+																	<a href={item.href} target="_blank" rel="noreferrer" data-i18n={item.key}>
+																		{item.label}
+																	</a>
+																) : (
+																	<span data-i18n={item.key}>{item.label}</span>
+																)}
+															</td>
+															<td class="col-src mono">{item.src}</td>
+														</tr>
+													))
+												}
+											</tbody>
+										</table>
+									</section>
+
+									<!-- Practice Platforms -->
+									<section id="platforms" class="vnoj-panel">
+										<div class="vnoj-panel-head">
+											<span data-i18n="side.platformsTitle">Nền tảng học &amp; làm bài</span>
+											<span class="vnoj-panel-head-icon" aria-hidden="true">
+												<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+													<path d="M4 2h8v4a4 4 0 0 1-3 3.87V12h2.5v1.5h-7V12H7V9.87A4 4 0 0 1 4 6V2Zm-2 1h1.5v2.5A2 2 0 0 1 2 3.5V3Zm10.5 0H14v.5A2 2 0 0 1 12.5 5.5V3Z" />
+												</svg>
+											</span>
+										</div>
+										<ul class="vnoj-contest-list">
 											{
-												topics.map((item) => (
-													<tr>
-														<td class="col-rank mono">{item.rank}</td>
-														<td>
-															{item.href ? (
-																<a href={item.href} target="_blank" rel="noreferrer" data-i18n={item.key}>
-																	{item.label}
-																</a>
-															) : (
-																<span data-i18n={item.key}>{item.label}</span>
-															)}
-														</td>
-														<td class="col-src mono">{item.src}</td>
-													</tr>
+												platforms.map((p) => (
+													<li class="vnoj-contest-row">
+														<a href={p.url} target="_blank" rel="noreferrer" class="vnoj-contest-title">
+															{p.name}
+														</a>
+														<div class="vnoj-contest-sub" data-i18n={p.subKey}>
+															{p.sub}
+														</div>
+													</li>
 												))
 											}
-										</tbody>
-									</table>
-								</section>
+										</ul>
+									</section>
+								</div>
 							</div>
 						</div>
 					</div>
-
-					<!-- Right: VNOJ Sidebar Box -->
-					<aside class="vnoj-right-col">
-						<!-- Practice Platforms (like Ongoing contests) -->
-						<section id="platforms" class="vnoj-panel">
-							<div class="vnoj-panel-head">
-								<span data-i18n="side.platformsTitle">Nền tảng học &amp; làm bài</span>
-								<span class="vnoj-panel-head-icon" aria-hidden="true">
-									<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-										<path d="M4 2h8v4a4 4 0 0 1-3 3.87V12h2.5v1.5h-7V12H7V9.87A4 4 0 0 1 4 6V2Zm-2 1h1.5v2.5A2 2 0 0 1 2 3.5V3Zm10.5 0H14v.5A2 2 0 0 1 12.5 5.5V3Z" />
-									</svg>
-								</span>
-							</div>
-							<ul class="vnoj-contest-list">
-								{
-									platforms.map((p) => (
-										<li class="vnoj-contest-row">
-											<a href={p.url} target="_blank" rel="noreferrer" class="vnoj-contest-title">
-												{p.name}
-											</a>
-											<div class="vnoj-contest-sub" data-i18n={p.subKey}>
-												{p.sub}
-											</div>
-										</li>
-									))
-								}
-							</ul>
-						</section>
-					</aside>
 				</div>
 			</div>
 		</main>
@@ -344,7 +343,7 @@ const topics = TOPICS;
 			const h = window.location.hash;
 			if (h === '#resources') activate('resources');
 			else if (h === '#music') activate('music');
-			else if (h === '#topics') activate('topics');
+			else if (h === '#topics' || h === '#platforms') activate('topics');
 		};
 
 		syncHash();
@@ -377,10 +376,7 @@ const topics = TOPICS;
 	}
 
 	.vnoj-layout {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 320px;
-		gap: 20px;
-		align-items: start;
+		display: block;
 	}
 
 	.anchor-offset {
@@ -585,11 +581,11 @@ const topics = TOPICS;
 		color: var(--text-muted);
 	}
 
-	/* Right Sidebar */
-	.vnoj-right-col {
-		display: flex;
-		flex-direction: column;
-		gap: 18px;
+	.vnoj-topics-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 340px;
+		gap: 20px;
+		align-items: start;
 	}
 
 	.vnoj-contest-list {
@@ -638,7 +634,7 @@ const topics = TOPICS;
 	}
 
 	@media (max-width: 900px) {
-		.vnoj-layout {
+		.vnoj-topics-grid {
 			grid-template-columns: 1fr;
 		}
 	}
